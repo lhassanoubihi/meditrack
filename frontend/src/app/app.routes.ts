@@ -40,6 +40,13 @@ export const routes: Routes = [
       import('./features/patients/patients.routes').then((m) => m.PATIENT_ROUTES)
   },
   {
+    path: 'rendezvous',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['patient', 'admin', 'medecin', 'infirmier'] },
+    loadChildren: () =>
+      import('./features/rendezvous/rendezvous.routes').then((m) => m.RENDEZVOUS_ROUTES)
+  },
+  {
     path: 'medecin',
     canActivate: [authGuard, roleGuard],
     data: {
