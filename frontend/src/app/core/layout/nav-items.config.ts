@@ -88,6 +88,13 @@ export const ROLE_NAV_ITEMS: NavMenuItem[] = [
     section: 'principal'
   },
   {
+    label: 'Prendre rendez-vous',
+    route: '/rendezvous/new',
+    icon: 'event_available',
+    roles: ['patient', 'admin', 'medecin', 'infirmier'],
+    section: 'principal'
+  },
+  {
     label: 'Sécurité 2FA',
     route: '/security/2fa',
     icon: 'security',

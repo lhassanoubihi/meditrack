@@ -1,0 +1,73 @@
+const rendezvousService = require('../services/rendezvous.service');
+
+async function listDoctors(req, res, next) {
+  try {
+    const doctors = await rendezvousService.listDoctors();
+    return res.status(200).json({
+      status: 'success',
+      data: { doctors }
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function getSlots(req, res, next) {
+  try {
+    const result = await rendezvousService.getAvailableSlots({
+      doctorId: req.query.doctorId,
+      date: req.query.date
+    });
+    return res.status(200).json({
+      status: 'success',
+      data: result
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function create(req, res, next) {
+  try {
+    const rendezVous = await rendezvousService.createRendezVous(req.body, req.user);
+    return res.status(201).json({
+      status: 'success',
+      message: 'Rendez-vous réservé avec succès (en attente de confirmation)',
+      data: { rendezVous }
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function list(req, res, next) {
+  try {
+    const result = await rendezvousService.listRendezVous(req.query, req.user);
+    return res.status(200).json({
+      status: 'success',
+      data: result
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function getById(req, res, next) {
+  try {
+    const rendezVous = await rendezvousService.getRendezVousById(req.params.id, req.user);
+    return res.status(200).json({
+      status: 'success',
+      data: { rendezVous }
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+module.exports = {
+  listDoctors,
+  getSlots,
+  create,
+  list,
+  getById
+};

@@ -1,6 +1,13 @@
 const { User, ROLES } = require('./User.model');
 const { Patient, GENDERS, BLOOD_GROUPS, CIN_REGEX } = require('./Patient.model');
 const { AuditLog, AUDIT_ACTIONS } = require('./AuditLog.model');
+const {
+  RendezVous,
+  RDV_STATUSES,
+  ACTIVE_RDV_STATUSES,
+  DATE_REGEX,
+  TIME_REGEX
+} = require('./RendezVous.model');
 
 /**
  * Central registry for MediTrack Mongoose domain models.
@@ -17,5 +24,10 @@ module.exports = {
   BLOOD_GROUPS,
   CIN_REGEX,
   AuditLog,
-  AUDIT_ACTIONS
+  AUDIT_ACTIONS,
+  RendezVous,
+  RDV_STATUSES,
+  ACTIVE_RDV_STATUSES,
+  DATE_REGEX,
+  TIME_REGEX
 };
