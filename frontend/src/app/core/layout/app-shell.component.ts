@@ -1,7 +1,7 @@
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { CommonModule } from '@angular/common';
 import { Component, ViewChild, inject } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
@@ -9,7 +9,7 @@ import { MatListModule } from '@angular/material/list';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { map, shareReplay } from 'rxjs';
+import { combineLatest, filter, map, shareReplay, startWith } from 'rxjs';
 
 import { User, UserRole } from '../models/auth.model';
 import { AuthService } from '../services/auth.service';
@@ -37,7 +37,7 @@ import {
     MatMenuModule
   ],
   template: `
-    <ng-container *ngIf="currentUser$ | async as user; else guestLayout">
+    <ng-container *ngIf="shellUser$ | async as user; else guestLayout">
       <mat-sidenav-container class="shell-container">
         <mat-sidenav
           #drawer
@@ -282,7 +282,21 @@ export class AppShellComponent {
   private readonly notification = inject(NotificationService);
   private readonly breakpointObserver = inject(BreakpointObserver);
 
+  private static readonly PUBLIC_AUTH_PATHS = ['/login', '/register', '/2fa/verify'];
+
   readonly currentUser$ = this.authService.currentUser$;
+  private readonly currentUrl$ = this.router.events.pipe(
+    filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+    map((event) => event.urlAfterRedirects),
+    startWith(this.router.url)
+  );
+  readonly shellUser$ = combineLatest([this.currentUser$, this.currentUrl$]).pipe(
+    map(([user, url]) => {
+      const cleanPath = (url || '').split('?')[0].split('#')[0];
+      const isPublicAuthPage = AppShellComponent.PUBLIC_AUTH_PATHS.includes(cleanPath);
+      return user && !isPublicAuthPage ? user : null;
+    })
+  );
   readonly isHandset$ = this.breakpointObserver.observe([Breakpoints.Handset]).pipe(
     map((result) => result.matches),
     shareReplay({ bufferSize: 1, refCount: true })
