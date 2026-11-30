@@ -8,6 +8,11 @@ const {
   DATE_REGEX,
   TIME_REGEX
 } = require('./RendezVous.model');
+const {
+  Disponibilite,
+  DAYS_OF_WEEK,
+  DAY_LABELS
+} = require('./Disponibilite.model');
 
 /**
  * Central registry for MediTrack Mongoose domain models.
@@ -29,5 +34,8 @@ module.exports = {
   RDV_STATUSES,
   ACTIVE_RDV_STATUSES,
   DATE_REGEX,
-  TIME_REGEX
+  TIME_REGEX,
+  Disponibilite,
+  DAYS_OF_WEEK,
+  DAY_LABELS
 };
