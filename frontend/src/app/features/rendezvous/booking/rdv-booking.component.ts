@@ -167,7 +167,15 @@ const RDV_STATUS_LABELS: Record<RdvStatus, string> = {
                 <mat-hint align="end">{{ bookingForm.get('reason')?.value?.length || 0 }} / 500</mat-hint>
               </mat-form-field>
 
-              <div class="error-banner" *ngIf="errorMessage">
+              <div class="conflict-banner" *ngIf="conflictMessage" role="alert">
+                <mat-icon>event_busy</mat-icon>
+                <div>
+                  <strong>Créneau déjà réservé (Conflit 409)</strong>
+                  <div>{{ conflictMessage }}</div>
+                </div>
+              </div>
+
+              <div class="error-banner" *ngIf="errorMessage && !conflictMessage" role="alert">
                 <mat-icon>error_outline</mat-icon>
                 <span>{{ errorMessage }}</span>
               </div>
@@ -342,6 +350,22 @@ const RDV_STATUS_LABELS: Record<RdvStatus, string> = {
       background: #f1f5f9 !important;
       text-decoration: line-through;
     }
+    .conflict-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      background: #fffbeb;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      border-left: 4px solid #d97706;
+      border-radius: 6px;
+      padding: 0.75rem 0.95rem;
+      font-size: 0.9rem;
+    }
+    .conflict-banner mat-icon {
+      color: #d97706;
+      margin-top: 2px;
+    }
     .error-banner {
       display: flex;
       align-items: center;
@@ -435,6 +459,7 @@ export class RdvBookingComponent implements OnInit {
   loadingList = false;
   submitting = false;
   errorMessage = '';
+  conflictMessage = '';
 
   readonly minDate = this.formatDate(new Date());
   readonly isStaffBooking = this.authService.getCurrentUser()?.role !== 'patient';
@@ -493,11 +518,14 @@ export class RdvBookingComponent implements OnInit {
     });
   }
 
-  onDoctorOrDateChange(): void {
+  onDoctorOrDateChange(preserveConflictMessage = false): void {
     const doctorId = this.bookingForm.get('doctorId')?.value;
     const date = this.bookingForm.get('date')?.value;
     this.selectedSlot = '';
     this.errorMessage = '';
+    if (!preserveConflictMessage) {
+      this.conflictMessage = '';
+    }
 
     if (!doctorId || !date) {
       this.slots = [];
@@ -525,6 +553,7 @@ export class RdvBookingComponent implements OnInit {
     if (!slot.available) return;
     this.selectedSlot = slot.startTime;
     this.errorMessage = '';
+    this.conflictMessage = '';
   }
 
   onSubmit(): void {
@@ -546,6 +575,7 @@ export class RdvBookingComponent implements OnInit {
 
     this.submitting = true;
     this.errorMessage = '';
+    this.conflictMessage = '';
 
     this.rdvService.createRendezVous(payload).subscribe({
       next: () => {
@@ -558,10 +588,14 @@ export class RdvBookingComponent implements OnInit {
       },
       error: (err) => {
         this.submitting = false;
-        this.errorMessage =
+        const apiMessage =
           err?.error?.message || 'Erreur lors de la réservation du rendez-vous.';
         if (err?.status === 409) {
-          this.onDoctorOrDateChange();
+          this.conflictMessage = `${apiMessage} Les créneaux disponibles ont été actualisés automatiquement.`;
+          this.notification.error('Créneau déjà réservé : veuillez choisir un autre horaire.');
+          this.onDoctorOrDateChange(true);
+        } else {
+          this.errorMessage = apiMessage;
         }
       }
     });

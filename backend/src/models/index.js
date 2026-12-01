@@ -6,7 +6,8 @@ const {
   RDV_STATUSES,
   ACTIVE_RDV_STATUSES,
   DATE_REGEX,
-  TIME_REGEX
+  TIME_REGEX,
+  UNIQUE_ACTIVE_SLOT_INDEX_NAME
 } = require('./RendezVous.model');
 const {
   Disponibilite,
@@ -35,6 +36,7 @@ module.exports = {
   ACTIVE_RDV_STATUSES,
   DATE_REGEX,
   TIME_REGEX,
+  UNIQUE_ACTIVE_SLOT_INDEX_NAME,
   Disponibilite,
   DAYS_OF_WEEK,
   DAY_LABELS

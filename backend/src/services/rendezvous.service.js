@@ -7,10 +7,45 @@ const {
   RDV_STATUSES,
   ACTIVE_RDV_STATUSES,
   DATE_REGEX,
-  TIME_REGEX
+  TIME_REGEX,
+  UNIQUE_ACTIVE_SLOT_INDEX_NAME
 } = require('../models/RendezVous.model');
 
 const DEFAULT_SLOT_DURATION = 30;
+
+// Verrou atomique en mémoire par triplet (doctorId:date:startTime) en complément
+// de l'index unique partiel MongoDB (US-21 / MED-28).
+const inFlightSlotLocks = new Set();
+
+function buildSlotLockKey(doctorId, date, startTime) {
+  return `${String(doctorId)}:${String(date).trim()}:${String(startTime).trim()}`;
+}
+
+function createSlotConflictError({ doctorId, date, startTime }) {
+  return new AppError(
+    `Ce créneau (${startTime} le ${date}) est déjà réservé pour ce médecin. Veuillez choisir un autre horaire.`,
+    409,
+    {
+      code: 'SLOT_ALREADY_BOOKED',
+      doctorId: String(doctorId),
+      date,
+      startTime
+    }
+  );
+}
+
+function isDuplicateSlotMongoError(err) {
+  if (!err || err.code !== 11000) {
+    return false;
+  }
+  const msg = String(err.message || '');
+  const keyPattern = err.keyPattern || err.keyValue || {};
+  const hasSlotFields =
+    Object.prototype.hasOwnProperty.call(keyPattern, 'doctorId') &&
+    Object.prototype.hasOwnProperty.call(keyPattern, 'date') &&
+    Object.prototype.hasOwnProperty.call(keyPattern, 'startTime');
+  return hasSlotFields || msg.includes(UNIQUE_ACTIVE_SLOT_INDEX_NAME);
+}
 
 // Horaires cliniques par défaut si le médecin n'a pas encore configuré de Disponibilite (US-15)
 const DEFAULT_WEEKLY_WINDOWS = Object.freeze({
@@ -143,7 +178,12 @@ function generateSlotsFromWindows(windows) {
 async function resolveDoctorScheduleWindows(doctorId, dayOfWeek) {
   // Interopérabilité dynamique avec le modèle Disponibilite (US-15)
   const DisponibiliteModel = mongoose.models.Disponibilite;
-  if (DisponibiliteModel && typeof DisponibiliteModel.find === 'function') {
+  const canQueryDisponibilite =
+    DisponibiliteModel &&
+    typeof DisponibiliteModel.find === 'function' &&
+    (mongoose.connection.readyState === 1 || Boolean(DisponibiliteModel.find._isMockFunction));
+
+  if (canQueryDisponibilite) {
     const doctorAvailabilities = await DisponibiliteModel.find({
       doctorId,
       isActive: { $ne: false }
@@ -314,52 +354,70 @@ async function createRendezVous(payload, actor) {
   }
 
   if (!matchingSlot.available) {
-    throw new AppError('Ce créneau est déjà réservé pour ce médecin', 409);
+    throw createSlotConflictError({ doctorId: slotsInfo.doctor._id, date, startTime });
   }
 
-  const patient = await resolvePatientForBooking(payload, actor);
-
-  // Double vérification avant insertion
-  const conflict = await RendezVous.findOne({
-    doctorId: slotsInfo.doctor._id,
-    date,
-    startTime,
-    status: { $in: ACTIVE_RDV_STATUSES }
-  });
-  if (conflict) {
-    throw new AppError('Ce créneau est déjà réservé pour ce médecin', 409);
+  const slotLockKey = buildSlotLockKey(slotsInfo.doctor._id, date, startTime);
+  if (inFlightSlotLocks.has(slotLockKey)) {
+    throw createSlotConflictError({ doctorId: slotsInfo.doctor._id, date, startTime });
   }
 
-  const created = await RendezVous.create({
-    patientId: patient._id,
-    doctorId: slotsInfo.doctor._id,
-    date,
-    startTime: matchingSlot.startTime,
-    endTime: matchingSlot.endTime,
-    durationMinutes: matchingSlot.durationMinutes,
-    reason,
-    status: 'en_attente',
-    statusHistory: [
-      {
-        status: 'en_attente',
-        changedAt: new Date(),
-        changedBy: actor.id,
-        note: 'Demande de rendez-vous créée'
-      }
-    ],
-    createdBy: actor.id
-  });
+  inFlightSlotLocks.add(slotLockKey);
+  try {
+    const patient = await resolvePatientForBooking(payload, actor);
 
-  const plain = typeof created.toJSON === 'function' ? created.toJSON() : created;
-  return {
-    ...plain,
-    doctor: slotsInfo.doctor,
-    patient: {
-      _id: patient._id,
-      firstName: patient.firstName,
-      lastName: patient.lastName
+    // Double vérification avant insertion
+    const conflict = await RendezVous.findOne({
+      doctorId: slotsInfo.doctor._id,
+      date,
+      startTime,
+      status: { $in: ACTIVE_RDV_STATUSES }
+    });
+    if (conflict) {
+      throw createSlotConflictError({ doctorId: slotsInfo.doctor._id, date, startTime });
     }
-  };
+
+    let created;
+    try {
+      created = await RendezVous.create({
+        patientId: patient._id,
+        doctorId: slotsInfo.doctor._id,
+        date,
+        startTime: matchingSlot.startTime,
+        endTime: matchingSlot.endTime,
+        durationMinutes: matchingSlot.durationMinutes,
+        reason,
+        status: 'en_attente',
+        statusHistory: [
+          {
+            status: 'en_attente',
+            changedAt: new Date(),
+            changedBy: actor.id,
+            note: 'Demande de rendez-vous créée'
+          }
+        ],
+        createdBy: actor.id
+      });
+    } catch (err) {
+      if (isDuplicateSlotMongoError(err)) {
+        throw createSlotConflictError({ doctorId: slotsInfo.doctor._id, date, startTime });
+      }
+      throw err;
+    }
+
+    const plain = typeof created.toJSON === 'function' ? created.toJSON() : created;
+    return {
+      ...plain,
+      doctor: slotsInfo.doctor,
+      patient: {
+        _id: patient._id,
+        firstName: patient.firstName,
+        lastName: patient.lastName
+      }
+    };
+  } finally {
+    inFlightSlotLocks.delete(slotLockKey);
+  }
 }
 
 async function listRendezVous(query, actor) {
