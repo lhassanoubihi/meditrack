@@ -38,4 +38,10 @@ router.get(
   rendezvousController.getById
 );
 
+router.patch(
+  '/:id/statut',
+  authorize('medecin', 'admin', 'infirmier', 'patient'),
+  rendezvousController.updateStatus
+);
+
 module.exports = router;

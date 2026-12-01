@@ -95,6 +95,13 @@ export const ROLE_NAV_ITEMS: NavMenuItem[] = [
     section: 'principal'
   },
   {
+    label: 'Gestion des RDV',
+    route: '/rendezvous/list',
+    icon: 'event_note',
+    roles: ['medecin', 'admin', 'infirmier'],
+    section: 'principal'
+  },
+  {
     label: 'Mes disponibilités',
     route: '/rendezvous/disponibilites',
     icon: 'schedule',

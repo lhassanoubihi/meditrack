@@ -14,6 +14,11 @@ export const RENDEZVOUS_ROUTES: Routes = [
       import('./booking/rdv-booking.component').then((m) => m.RdvBookingComponent)
   },
   {
+    path: 'list',
+    loadComponent: () =>
+      import('./rdv-list/rdv-list.component').then((m) => m.RdvListComponent)
+  },
+  {
     path: 'disponibilites',
     canActivate: [roleGuard],
     data: { roles: ['medecin', 'admin'] },
