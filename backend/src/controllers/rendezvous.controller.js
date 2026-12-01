@@ -64,10 +64,31 @@ async function getById(req, res, next) {
   }
 }
 
+async function updateStatus(req, res, next) {
+  try {
+    const rendezVous = await rendezvousService.updateRendezVousStatus(
+      req.params.id,
+      {
+        status: req.body.status || req.body.statut,
+        note: req.body.note
+      },
+      req.user
+    );
+    return res.status(200).json({
+      status: 'success',
+      message: `Statut du rendez-vous mis à jour (${rendezVous.status})`,
+      data: { rendezVous }
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   listDoctors,
   getSlots,
   create,
   list,
-  getById
+  getById,
+  updateStatus
 };

@@ -498,12 +498,85 @@ async function getRendezVousById(id, actor) {
   return typeof rdv.toJSON === 'function' ? rdv.toJSON() : rdv;
 }
 
+const ALLOWED_STATUS_TRANSITIONS = Object.freeze({
+  en_attente: ['confirme', 'refuse', 'annule'],
+  confirme: ['annule', 'termine'],
+  refuse: [],
+  annule: [],
+  termine: []
+});
+
+async function updateRendezVousStatus(id, { status, note = '' } = {}, actor) {
+  if (!id || !mongoose.Types.ObjectId.isValid(String(id))) {
+    throw new AppError('Identifiant de rendez-vous invalide', 400);
+  }
+
+  const nextStatus = typeof status === 'string' ? status.trim().toLowerCase() : '';
+  if (!RDV_STATUSES.includes(nextStatus) || nextStatus === 'en_attente') {
+    throw new AppError(
+      'Statut cible invalide (valeurs autorisées : confirme, refuse, annule, termine)',
+      400
+    );
+  }
+
+  const rdv = await RendezVous.findById(id);
+  if (!rdv) {
+    throw new AppError('Rendez-vous introuvable', 404);
+  }
+
+  if (actor.role === 'patient') {
+    if (nextStatus !== 'annule') {
+      throw new AppError('Un patient peut uniquement annuler son propre rendez-vous', 403);
+    }
+    const patientQuery = {
+      isArchived: { $ne: true },
+      $or: [{ userId: actor.id }]
+    };
+    if (actor.email) {
+      patientQuery.$or.push({ 'contact.email': String(actor.email).trim().toLowerCase() });
+    }
+    const patient = await Patient.findOne(patientQuery);
+    const rdvPatientId = String(rdv.patientId?._id || rdv.patientId);
+    if (!patient || String(patient._id) !== rdvPatientId) {
+      throw new AppError('Accès refusé à ce rendez-vous', 403);
+    }
+  } else if (actor.role === 'medecin') {
+    const docId = String(rdv.doctorId?._id || rdv.doctorId);
+    if (docId !== String(actor.id)) {
+      throw new AppError('Vous ne pouvez modifier que le statut de vos propres rendez-vous', 403);
+    }
+  }
+
+  const allowedTargets = ALLOWED_STATUS_TRANSITIONS[rdv.status] || [];
+  if (!allowedTargets.includes(nextStatus)) {
+    throw new AppError(
+      `Transition de statut impossible de '${rdv.status}' vers '${nextStatus}'`,
+      409
+    );
+  }
+
+  const cleanNote = typeof note === 'string' ? note.trim().slice(0, 300) : '';
+  rdv.status = nextStatus;
+  rdv.statusHistory = rdv.statusHistory || [];
+  rdv.statusHistory.push({
+    status: nextStatus,
+    changedAt: new Date(),
+    changedBy: actor.id,
+    note: cleanNote
+  });
+
+  await rdv.save();
+  return typeof rdv.toJSON === 'function' ? rdv.toJSON() : rdv;
+}
+
 module.exports = {
   listDoctors,
   getAvailableSlots,
   createRendezVous,
   listRendezVous,
   getRendezVousById,
+  updateRendezVousStatus,
+  ALLOWED_STATUS_TRANSITIONS,
   generateSlotsFromWindows,
   isValidCalendarDate,
   timeToMinutes,

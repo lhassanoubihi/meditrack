@@ -8,7 +8,8 @@ import {
   ApiRendezVousListResponse,
   ApiRendezVousResponse,
   ApiSlotsResponse,
-  CreateRendezVousPayload
+  CreateRendezVousPayload,
+  RdvStatus
 } from '../models/rendezvous.model';
 
 @Injectable({
@@ -44,5 +45,12 @@ export class RendezVousService {
     if (filters?.limit) params = params.set('limit', String(filters.limit));
 
     return this.http.get<ApiRendezVousListResponse>(this.apiUrl, { params });
+  }
+
+  updateStatus(id: string, status: RdvStatus, note?: string): Observable<ApiRendezVousResponse> {
+    return this.http.patch<ApiRendezVousResponse>(`${this.apiUrl}/${id}/statut`, {
+      status,
+      note
+    });
   }
 }
