@@ -10,7 +10,11 @@ const env = {
   twoFaIssuer: process.env.TWO_FA_ISSUER || 'MediTrack-ENSAM',
   encryptionKey:
     process.env.ENCRYPTION_KEY ||
-    '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
+    '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
+  smsMode: (process.env.SMS_MODE || 'test').toLowerCase(),
+  twilioAccountSid: process.env.TWILIO_ACCOUNT_SID || '',
+  twilioAuthToken: process.env.TWILIO_AUTH_TOKEN || '',
+  twilioFromNumber: process.env.TWILIO_FROM_NUMBER || '+15005550006'
 };
 
 module.exports = env;
