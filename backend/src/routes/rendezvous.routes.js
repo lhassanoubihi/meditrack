@@ -32,6 +32,12 @@ router.post(
   rendezvousController.create
 );
 
+router.post(
+  '/reminders/run',
+  authorize('admin'),
+  rendezvousController.triggerReminders
+);
+
 router.get(
   '/:id',
   authorize('patient', 'admin', 'medecin', 'infirmier'),
