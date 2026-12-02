@@ -1,4 +1,5 @@
 const rendezvousService = require('../services/rendezvous.service');
+const { runAppointmentRemindersJob } = require('../jobs/reminder.job');
 
 async function listDoctors(req, res, next) {
   try {
@@ -84,11 +85,25 @@ async function updateStatus(req, res, next) {
   }
 }
 
+async function triggerReminders(req, res, next) {
+  try {
+    const summary = await runAppointmentRemindersJob();
+    return res.status(200).json({
+      status: 'success',
+      message: 'Tâche de rappels J-1 exécutée avec succès',
+      data: summary
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   listDoctors,
   getSlots,
   create,
   list,
   getById,
-  updateStatus
+  updateStatus,
+  triggerReminders
 };

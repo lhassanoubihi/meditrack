@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const { AppError } = require('../middlewares/errorHandler.middleware');
 const { User } = require('../models/User.model');
 const { Patient } = require('../models/Patient.model');
+const emailService = require('./email.service');
 const {
   RendezVous,
   RDV_STATUSES,
@@ -624,6 +625,12 @@ async function updateRendezVousStatus(id, { status, note = '' } = {}, actor) {
   });
 
   await rdv.save();
+
+  // US-19-T2 : Envoi automatique et non bloquant de l'email de confirmation
+  if (nextStatus === 'confirme') {
+    await emailService.sendAppointmentConfirmationEmail(rdv).catch(() => null);
+  }
+
   return typeof rdv.toJSON === 'function' ? rdv.toJSON() : rdv;
 }
 
