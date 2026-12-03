@@ -4,6 +4,9 @@ const authRoutes = require('./auth.routes');
 const userRoutes = require('./user.routes');
 const patientRoutes = require('./patient.routes');
 const auditRoutes = require('./audit.routes');
+const disponibiliteRoutes = require('./disponibilite.routes');
+const rendezvousRoutes = require('./rendezvous.routes');
+const smsRoutes = require('./sms.routes');
 
 const router = express.Router();
 
@@ -12,5 +15,8 @@ router.use('/auth', authRoutes);
 router.use('/users', userRoutes);
 router.use('/patients', patientRoutes);
 router.use('/audit-logs', auditRoutes);
+router.use('/disponibilites', disponibiliteRoutes);
+router.use('/rendezvous', rendezvousRoutes);
+router.use('/sms', smsRoutes);
 
 module.exports = router;

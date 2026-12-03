@@ -88,6 +88,34 @@ export const ROLE_NAV_ITEMS: NavMenuItem[] = [
     section: 'principal'
   },
   {
+    label: 'Prendre rendez-vous',
+    route: '/rendezvous/new',
+    icon: 'event_available',
+    roles: ['patient', 'admin', 'medecin', 'infirmier'],
+    section: 'principal'
+  },
+  {
+    label: 'Gestion des RDV',
+    route: '/rendezvous/list',
+    icon: 'event_note',
+    roles: ['medecin', 'admin', 'infirmier'],
+    section: 'principal'
+  },
+  {
+    label: 'Calendrier RDV',
+    route: '/rendezvous/calendar',
+    icon: 'calendar_month',
+    roles: ['admin', 'medecin', 'infirmier', 'patient'],
+    section: 'principal'
+  },
+  {
+    label: 'Mes disponibilités',
+    route: '/rendezvous/disponibilites',
+    icon: 'schedule',
+    roles: ['medecin', 'admin'],
+    section: 'principal'
+  },
+  {
     label: 'Sécurité 2FA',
     route: '/security/2fa',
     icon: 'security',
