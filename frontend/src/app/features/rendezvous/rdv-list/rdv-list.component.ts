@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -22,6 +23,7 @@ import { RendezVousService } from '../../../core/services/rendezvous.service';
   imports: [
     CommonModule,
     FormsModule,
+    RouterLink,
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
@@ -141,6 +143,16 @@ import { RendezVousService } from '../../../core/services/rendezvous.service';
                 <mat-icon>done_all</mat-icon>
                 Terminer
               </button>
+              <a
+                *ngIf="canDocumentConsultation && (r.status === 'confirme' || r.status === 'termine')"
+                mat-raised-button
+                color="accent"
+                [routerLink]="['/consultations/new']"
+                [queryParams]="{ rendezVousId: r._id, patientId: getPatientId(r) }"
+              >
+                <mat-icon>medical_information</mat-icon>
+                Consulter
+              </a>
               <button
                 *ngIf="r.status === 'en_attente' || r.status === 'confirme'"
                 mat-button
@@ -243,6 +255,11 @@ export class RdvListComponent implements OnInit {
     return role === 'medecin' || role === 'admin' || role === 'infirmier';
   }
 
+  get canDocumentConsultation(): boolean {
+    const role = this.authService.getCurrentUser()?.role;
+    return role === 'medecin' || role === 'admin';
+  }
+
   ngOnInit(): void {
     this.loadRendezVous();
   }
@@ -293,6 +310,16 @@ export class RdvListComponent implements OnInit {
         this.loadRendezVous();
       }
     });
+  }
+
+  getPatientId(rdv: RendezVous): string {
+    if (rdv.patientId && typeof rdv.patientId === 'object') {
+      return rdv.patientId._id;
+    }
+    if (rdv.patient && rdv.patient._id) {
+      return rdv.patient._id;
+    }
+    return typeof rdv.patientId === 'string' ? rdv.patientId : '';
   }
 
   getPatientLabel(rdv: RendezVous): string {

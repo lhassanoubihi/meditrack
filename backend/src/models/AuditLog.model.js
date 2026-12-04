@@ -7,7 +7,10 @@ const AUDIT_ACTIONS = Object.freeze([
   'PATIENT_CREATE',
   'PATIENT_UPDATE',
   'PATIENT_ARCHIVE',
-  'AUDIT_LOGS_VIEW'
+  'AUDIT_LOGS_VIEW',
+  'CONSULTATION_CREATE',
+  'CONSULTATION_VIEW',
+  'CONSULTATION_UPDATE'
 ]);
 
 const auditLogSchema = new mongoose.Schema(
