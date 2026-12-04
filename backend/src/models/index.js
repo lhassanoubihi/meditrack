@@ -19,6 +19,11 @@ const {
   MEDICAMENT_FORMS,
   CODE_REGEX
 } = require('./Medicament.model');
+const {
+  Consultation,
+  BLOOD_PRESSURE_REGEX,
+  UNIQUE_CONSULTATION_RDV_INDEX_NAME
+} = require('./Consultation.model');
 
 /**
  * Central registry for MediTrack Mongoose domain models.
@@ -47,5 +52,8 @@ module.exports = {
   DAY_LABELS,
   Medicament,
   MEDICAMENT_FORMS,
-  CODE_REGEX
+  CODE_REGEX,
+  Consultation,
+  BLOOD_PRESSURE_REGEX,
+  UNIQUE_CONSULTATION_RDV_INDEX_NAME
 };

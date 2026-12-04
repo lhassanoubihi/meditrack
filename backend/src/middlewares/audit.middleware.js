@@ -9,6 +9,10 @@ function extractResourceId(req, responseBody) {
   if (patient && (patient._id || patient.id)) {
     return String(patient._id || patient.id);
   }
+  const consultation = responseBody?.data?.consultation;
+  if (consultation && (consultation._id || consultation.id)) {
+    return String(consultation._id || consultation.id);
+  }
   return null;
 }
 
