@@ -14,6 +14,11 @@ const {
   DAYS_OF_WEEK,
   DAY_LABELS
 } = require('./Disponibilite.model');
+const {
+  Medicament,
+  MEDICAMENT_FORMS,
+  CODE_REGEX
+} = require('./Medicament.model');
 
 /**
  * Central registry for MediTrack Mongoose domain models.
@@ -39,5 +44,8 @@ module.exports = {
   UNIQUE_ACTIVE_SLOT_INDEX_NAME,
   Disponibilite,
   DAYS_OF_WEEK,
-  DAY_LABELS
+  DAY_LABELS,
+  Medicament,
+  MEDICAMENT_FORMS,
+  CODE_REGEX
 };

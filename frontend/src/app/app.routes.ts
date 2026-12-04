@@ -77,6 +77,13 @@ export const routes: Routes = [
       )
   },
   {
+    path: 'pharmacy',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['pharmacien', 'admin', 'medecin', 'infirmier'] },
+    loadChildren: () =>
+      import('./features/pharmacy/pharmacy.routes').then((m) => m.PHARMACY_ROUTES)
+  },
+  {
     path: 'pharmacien',
     canActivate: [authGuard, roleGuard],
     data: {
