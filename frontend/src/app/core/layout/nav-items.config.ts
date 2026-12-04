@@ -73,6 +73,13 @@ export const ROLE_NAV_ITEMS: NavMenuItem[] = [
     exact: true
   },
   {
+    label: 'Stock Médicaments',
+    route: '/pharmacy/stock',
+    icon: 'medication',
+    roles: ['pharmacien', 'admin'],
+    section: 'principal'
+  },
+  {
     label: 'Mon Espace Patient',
     route: '/patient',
     icon: 'personal_injury',
