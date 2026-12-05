@@ -27,9 +27,15 @@ function mockConsultationFindChain(docs) {
 }
 
 describe('US-25 — Historique des consultations (GET /api/patients/:id/consultations)', () => {
+  const originalOrdonnanceModel = mongoose.models.Ordonnance;
+
   afterEach(() => {
     jest.restoreAllMocks();
-    delete mongoose.models.Ordonnance;
+    if (originalOrdonnanceModel) {
+      mongoose.models.Ordonnance = originalOrdonnanceModel;
+    } else {
+      delete mongoose.models.Ordonnance;
+    }
   });
 
   it('returns 401 when unauthenticated and 403 for pharmacien or another patient', async () => {

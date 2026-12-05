@@ -138,6 +138,21 @@ export const ROLE_NAV_ITEMS: NavMenuItem[] = [
     section: 'principal'
   },
   {
+    label: 'Ordonnances',
+    route: '/ordonnances',
+    icon: 'receipt_long',
+    roles: ['medecin', 'admin', 'pharmacien', 'infirmier', 'patient'],
+    section: 'principal',
+    exact: true
+  },
+  {
+    label: 'Nouvelle ordonnance',
+    route: '/ordonnances/new',
+    icon: 'medication',
+    roles: ['medecin', 'admin'],
+    section: 'principal'
+  },
+  {
     label: 'Sécurité 2FA',
     route: '/security/2fa',
     icon: 'security',

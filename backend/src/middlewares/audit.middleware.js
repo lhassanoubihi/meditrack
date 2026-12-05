@@ -13,6 +13,10 @@ function extractResourceId(req, responseBody) {
   if (consultation && (consultation._id || consultation.id)) {
     return String(consultation._id || consultation.id);
   }
+  const ordonnance = responseBody?.data?.ordonnance;
+  if (ordonnance && (ordonnance._id || ordonnance.id)) {
+    return String(ordonnance._id || ordonnance.id);
+  }
   return null;
 }
 
