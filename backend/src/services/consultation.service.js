@@ -551,10 +551,121 @@ async function updateConsultation(id, payload, actor) {
   return sanitizeConsultation(doc);
 }
 
+async function listPatientConsultations(patientId, query = {}, actor) {
+  if (!patientId || !mongoose.Types.ObjectId.isValid(String(patientId))) {
+    throw new AppError('Identifiant dossier patient invalide', 400);
+  }
+
+  const patient = await Patient.findById(patientId);
+  if (!patient) {
+    throw new AppError('Dossier patient introuvable', 404);
+  }
+
+  if (actor.role === 'patient') {
+    const ownPatient = await resolveOwnPatientForActor(actor);
+    if (!ownPatient || String(ownPatient._id) !== String(patient._id)) {
+      throw new AppError('Accès interdit à l\'historique des consultations de ce patient', 403);
+    }
+  }
+
+  const page = Math.max(1, Number.parseInt(query.page, 10) || 1);
+  const limit = Math.min(100, Math.max(1, Number.parseInt(query.limit, 10) || 20));
+  const skip = (page - 1) * limit;
+  const sortDirection = String(query.sortOrder || 'desc').toLowerCase() === 'asc' ? 1 : -1;
+
+  const filter = { patientId: String(patient._id) };
+
+  if (query.from || query.to) {
+    filter.consultationDate = {};
+    if (query.from) {
+      const fromDate = new Date(query.from);
+      if (Number.isNaN(fromDate.getTime())) {
+        throw new AppError('Paramètre de date "from" invalide', 400);
+      }
+      filter.consultationDate.$gte = fromDate;
+    }
+    if (query.to) {
+      const toDate = new Date(query.to);
+      if (Number.isNaN(toDate.getTime())) {
+        throw new AppError('Paramètre de date "to" invalide', 400);
+      }
+      filter.consultationDate.$lte = toDate;
+    }
+  }
+
+  const trimmedSearch = typeof query.search === 'string' ? query.search.trim() : '';
+  if (trimmedSearch) {
+    const regex = new RegExp(escapeRegex(trimmedSearch), 'i');
+    filter.$or = [
+      { diagnosis: regex },
+      { symptoms: regex },
+      { motif: regex },
+      { clinicalReport: regex }
+    ];
+  }
+
+  let findQuery = applyPopulate(Consultation.find(filter));
+  if (findQuery && typeof findQuery.sort === 'function') {
+    findQuery = findQuery.sort({ consultationDate: sortDirection, createdAt: sortDirection });
+  }
+  if (findQuery && typeof findQuery.skip === 'function') {
+    findQuery = findQuery.skip(skip);
+  }
+  if (findQuery && typeof findQuery.limit === 'function') {
+    findQuery = findQuery.limit(limit);
+  }
+
+  const [docs, total] = await Promise.all([findQuery, Consultation.countDocuments(filter)]);
+  const consultations = (docs || []).map(sanitizeConsultation);
+
+  // Interopérabilité dynamique avec Ordonnance (US-23) si le modèle est enregistré
+  const OrdonnanceModel = mongoose.models.Ordonnance;
+  if (
+    OrdonnanceModel &&
+    typeof OrdonnanceModel.find === 'function' &&
+    consultations.length > 0
+  ) {
+    const consultationIds = consultations.map((c) => c._id).filter(Boolean);
+    const ordDocs = await OrdonnanceModel.find({
+      consultationId: { $in: consultationIds }
+    });
+    const ordMap = new Map();
+    for (const ord of ordDocs || []) {
+      const plainOrd = typeof ord.toJSON === 'function' ? ord.toJSON() : ord;
+      ordMap.set(String(plainOrd.consultationId), {
+        _id: plainOrd._id,
+        status: plainOrd.status,
+        issuedAt: plainOrd.issuedAt || plainOrd.createdAt,
+        itemsCount: Array.isArray(plainOrd.items) ? plainOrd.items.length : 0
+      });
+    }
+    for (const item of consultations) {
+      item.ordonnance = ordMap.get(String(item._id)) || null;
+    }
+  }
+
+  return {
+    patient: {
+      _id: patient._id,
+      firstName: patient.firstName,
+      lastName: patient.lastName,
+      cin: patient.cin
+    },
+    consultations,
+    pagination: {
+      total,
+      page,
+      limit,
+      totalPages: Math.max(1, Math.ceil(total / limit))
+    }
+  };
+}
+
 module.exports = {
   validateConsultationPayload,
   createConsultation,
   listConsultations,
+  listPatientConsultations,
   getConsultationById,
   updateConsultation,
   sanitizeConsultation
