@@ -1,4 +1,5 @@
 const patientService = require('../services/patient.service');
+const consultationService = require('../services/consultation.service');
 
 async function create(req, res, next) {
   try {
@@ -80,11 +81,28 @@ async function archive(req, res, next) {
   }
 }
 
+async function listConsultations(req, res, next) {
+  try {
+    const result = await consultationService.listPatientConsultations(
+      req.params.id,
+      req.query,
+      req.user
+    );
+    return res.status(200).json({
+      status: 'success',
+      data: result
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   create,
   list,
   getMine,
   getById,
   update,
-  archive
+  archive,
+  listConsultations
 };

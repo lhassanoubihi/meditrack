@@ -12,6 +12,7 @@ import { Patient } from '../../../core/models/patient.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { PatientService } from '../../../core/services/patient.service';
+import { PatientConsultationTimelineComponent } from '../patient-consultations/patient-consultation-timeline.component';
 
 @Component({
   selector: 'app-patient-detail',
@@ -24,7 +25,8 @@ import { PatientService } from '../../../core/services/patient.service';
     MatIconModule,
     MatChipsModule,
     MatDividerModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    PatientConsultationTimelineComponent
   ],
   template: `
     <div class="detail-actions-top">
@@ -157,6 +159,11 @@ import { PatientService } from '../../../core/services/patient.service';
           <p class="muted" style="margin-top: 1rem;">Aucune modification enregistrée depuis la création.</p>
         </ng-template>
       </mat-card>
+
+      <app-patient-consultation-timeline
+        [patientId]="patientId"
+        [embedded]="true"
+      ></app-patient-consultation-timeline>
     </ng-container>
   `,
   styles: [`

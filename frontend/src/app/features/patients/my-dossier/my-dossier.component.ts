@@ -10,6 +10,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { Patient } from '../../../core/models/patient.model';
 import { PatientService } from '../../../core/services/patient.service';
+import { PatientConsultationTimelineComponent } from '../patient-consultations/patient-consultation-timeline.component';
 
 @Component({
   selector: 'app-my-dossier',
@@ -22,7 +23,8 @@ import { PatientService } from '../../../core/services/patient.service';
     MatIconModule,
     MatChipsModule,
     MatDividerModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    PatientConsultationTimelineComponent
   ],
   template: `
     <div class="top-row">
@@ -129,6 +131,12 @@ import { PatientService } from '../../../core/services/patient.service';
           </div>
         </mat-card>
       </div>
+
+      <app-patient-consultation-timeline
+        *ngIf="patient._id || patient.id"
+        [patientId]="(patient._id || patient.id)!"
+        [embedded]="true"
+      ></app-patient-consultation-timeline>
     </ng-container>
   `,
   styles: [`

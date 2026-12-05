@@ -32,6 +32,13 @@ export interface ConsultationRdvRef {
   reason?: string;
 }
 
+export interface ConsultationOrdonnanceRef {
+  _id: string;
+  status?: string;
+  issuedAt?: string;
+  itemsCount?: number;
+}
+
 export interface Consultation {
   _id: string;
   rendezVousId?: string | ConsultationRdvRef | null;
@@ -45,6 +52,7 @@ export interface Consultation {
   vitalSigns?: VitalSigns;
   recommendations?: string;
   notes?: string;
+  ordonnance?: ConsultationOrdonnanceRef | null;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -85,6 +93,25 @@ export interface ConsultationResponse {
 export interface ConsultationListResponse {
   status: 'success';
   data: {
+    consultations: Consultation[];
+    pagination: {
+      total: number;
+      page: number;
+      limit: number;
+      totalPages: number;
+    };
+  };
+}
+
+export interface PatientConsultationsResponse {
+  status: 'success';
+  data: {
+    patient: {
+      _id: string;
+      firstName: string;
+      lastName: string;
+      cin: string;
+    };
     consultations: Consultation[];
     pagination: {
       total: number;

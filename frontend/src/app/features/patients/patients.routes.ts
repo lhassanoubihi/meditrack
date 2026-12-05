@@ -23,6 +23,13 @@ export const PATIENT_ROUTES: Routes = [
       )
   },
   {
+    path: ':id/consultations',
+    loadComponent: () =>
+      import('./patient-consultations/patient-consultation-timeline.component').then(
+        (m) => m.PatientConsultationTimelineComponent
+      )
+  },
+  {
     path: ':id/edit',
     loadComponent: () =>
       import('./patient-edit/patient-edit.component').then(

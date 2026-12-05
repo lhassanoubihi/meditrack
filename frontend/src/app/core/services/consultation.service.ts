@@ -7,6 +7,7 @@ import {
   ConsultationListResponse,
   ConsultationResponse,
   CreateConsultationPayload,
+  PatientConsultationsResponse,
   UpdateConsultationPayload
 } from '../models/consultation.model';
 
@@ -55,5 +56,32 @@ export class ConsultationService {
     payload: UpdateConsultationPayload
   ): Observable<ConsultationResponse> {
     return this.http.put<ConsultationResponse>(`${this.apiUrl}/${id}`, payload);
+  }
+
+  getPatientConsultations(
+    patientId: string,
+    params?: {
+      sortOrder?: 'asc' | 'desc';
+      search?: string;
+      from?: string;
+      to?: string;
+      page?: number;
+      limit?: number;
+    }
+  ): Observable<PatientConsultationsResponse> {
+    let httpParams = new HttpParams();
+    if (params?.sortOrder) httpParams = httpParams.set('sortOrder', params.sortOrder);
+    if (params?.search && params.search.trim()) {
+      httpParams = httpParams.set('search', params.search.trim());
+    }
+    if (params?.from) httpParams = httpParams.set('from', params.from);
+    if (params?.to) httpParams = httpParams.set('to', params.to);
+    if (params?.page) httpParams = httpParams.set('page', String(params.page));
+    if (params?.limit) httpParams = httpParams.set('limit', String(params.limit));
+
+    return this.http.get<PatientConsultationsResponse>(
+      `${environment.apiUrl}/patients/${patientId}/consultations`,
+      { params: httpParams }
+    );
   }
 }
