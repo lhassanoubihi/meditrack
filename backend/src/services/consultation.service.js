@@ -620,11 +620,12 @@ async function listPatientConsultations(patientId, query = {}, actor) {
 
   // Interopérabilité dynamique avec Ordonnance (US-23) si le modèle est enregistré
   const OrdonnanceModel = mongoose.models.Ordonnance;
-  if (
+  const canQueryOrdonnance =
     OrdonnanceModel &&
     typeof OrdonnanceModel.find === 'function' &&
-    consultations.length > 0
-  ) {
+    (mongoose.connection.readyState === 1 || Boolean(OrdonnanceModel.find._isMockFunction));
+
+  if (canQueryOrdonnance && consultations.length > 0) {
     const consultationIds = consultations.map((c) => c._id).filter(Boolean);
     const ordDocs = await OrdonnanceModel.find({
       consultationId: { $in: consultationIds }

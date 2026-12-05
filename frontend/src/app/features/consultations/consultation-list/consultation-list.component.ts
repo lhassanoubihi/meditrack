@@ -142,6 +142,16 @@ import { ConsultationService } from '../../../core/services/consultation.service
                 <mat-icon>edit</mat-icon>
                 Modifier
               </a>
+              <a
+                *ngIf="canCreate"
+                mat-button
+                color="accent"
+                [routerLink]="['/ordonnances/new']"
+                [queryParams]="{ consultationId: c._id }"
+              >
+                <mat-icon>medication</mat-icon>
+                Ordonnance
+              </a>
             </td>
           </ng-container>
 
