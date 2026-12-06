@@ -34,4 +34,16 @@ router.get(
   ordonnanceController.getById
 );
 
+router.patch(
+  '/:id/statut',
+  authorize('pharmacien', 'admin'),
+  ordonnanceController.updateStatus
+);
+
+router.patch(
+  '/:id/status',
+  authorize('pharmacien', 'admin'),
+  ordonnanceController.updateStatus
+);
+
 module.exports = router;

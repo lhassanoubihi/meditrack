@@ -50,6 +50,17 @@ export class OrdonnanceService {
     return this.http.get<OrdonnanceResponse>(`${this.apiUrl}/${id}`);
   }
 
+  updateStatus(
+    id: string,
+    status: 'validee' | 'delivree',
+    note?: string
+  ): Observable<OrdonnanceResponse> {
+    return this.http.patch<OrdonnanceResponse>(`${this.apiUrl}/${id}/statut`, {
+      status,
+      note
+    });
+  }
+
   downloadPdf(id: string, inline = false): Observable<Blob> {
     let httpParams = new HttpParams();
     if (inline) {
