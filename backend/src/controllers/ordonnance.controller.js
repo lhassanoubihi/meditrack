@@ -58,9 +58,30 @@ async function downloadPdf(req, res, next) {
   }
 }
 
+async function updateStatus(req, res, next) {
+  try {
+    const ordonnance = await ordonnanceService.updateOrdonnanceStatus(
+      req.params.id,
+      {
+        status: req.body.status || req.body.statut,
+        note: req.body.note
+      },
+      req.user
+    );
+    return res.status(200).json({
+      status: 'success',
+      message: `Statut de l'ordonnance mis à jour (${ordonnance.status})`,
+      data: { ordonnance }
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   create,
   list,
   getById,
-  downloadPdf
+  downloadPdf,
+  updateStatus
 };

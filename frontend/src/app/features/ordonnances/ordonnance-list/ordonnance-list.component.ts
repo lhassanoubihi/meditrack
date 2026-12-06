@@ -157,6 +157,26 @@ import { OrdonnanceService } from '../../../core/services/ordonnance.service';
                 <mat-icon>picture_as_pdf</mat-icon>
                 {{ downloadingId === o._id ? '...' : 'PDF' }}
               </button>
+              <button
+                *ngIf="canValidateOrDeliver && o.status === 'emise'"
+                mat-raised-button
+                color="primary"
+                type="button"
+                (click)="onChangeStatus(o, 'validee')"
+              >
+                <mat-icon>verified</mat-icon>
+                Valider
+              </button>
+              <button
+                *ngIf="canValidateOrDeliver && (o.status === 'emise' || o.status === 'validee')"
+                mat-raised-button
+                color="accent"
+                type="button"
+                (click)="onChangeStatus(o, 'delivree')"
+              >
+                <mat-icon>local_pharmacy</mat-icon>
+                Délivrer
+              </button>
             </td>
           </ng-container>
 
@@ -288,6 +308,25 @@ export class OrdonnanceListComponent implements OnInit {
   get canCreate(): boolean {
     const role = this.authService.getCurrentUser()?.role;
     return role === 'medecin' || role === 'admin';
+  }
+
+  get canValidateOrDeliver(): boolean {
+    const role = this.authService.getCurrentUser()?.role;
+    return role === 'pharmacien' || role === 'admin';
+  }
+
+  onChangeStatus(o: Ordonnance, nextStatus: 'validee' | 'delivree'): void {
+    if (!o._id) return;
+    this.ordonnanceService.updateStatus(o._id, nextStatus).subscribe({
+      next: () => {
+        this.notification.success(
+          nextStatus === 'validee'
+            ? 'Ordonnance validée avec succès.'
+            : 'Ordonnance délivrée avec succès.'
+        );
+        this.loadOrdonnances();
+      }
+    });
   }
 
   ngOnInit(): void {

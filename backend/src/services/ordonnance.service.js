@@ -405,10 +405,71 @@ async function getOrdonnanceById(id, actor) {
   return sanitizeOrdonnance(doc);
 }
 
+const ALLOWED_ORDONNANCE_TRANSITIONS = Object.freeze({
+  emise: ['validee', 'delivree'],
+  validee: ['delivree'],
+  delivree: []
+});
+
+async function updateOrdonnanceStatus(id, { status, note = '' } = {}, actor) {
+  if (!id || !mongoose.Types.ObjectId.isValid(String(id))) {
+    throw new AppError('Identifiant ordonnance invalide', 400);
+  }
+
+  const nextStatus = typeof status === 'string' ? status.trim().toLowerCase() : '';
+  if (!['validee', 'delivree'].includes(nextStatus)) {
+    throw new AppError(
+      'Statut cible invalide (valeurs autorisées : validee, delivree)',
+      400
+    );
+  }
+
+  const ordonnance = await Ordonnance.findById(id);
+  if (!ordonnance) {
+    throw new AppError('Ordonnance introuvable', 404);
+  }
+
+  if (ordonnance.status === 'delivree') {
+    throw new AppError('Cette ordonnance a déjà été délivrée', 409);
+  }
+
+  const allowed = ALLOWED_ORDONNANCE_TRANSITIONS[ordonnance.status] || [];
+  if (!allowed.includes(nextStatus)) {
+    throw new AppError(
+      `Transition impossible de '${ordonnance.status}' vers '${nextStatus}'`,
+      409
+    );
+  }
+
+  const now = new Date();
+  const cleanNote = typeof note === 'string' ? note.trim().slice(0, 300) : '';
+  ordonnance.status = nextStatus;
+  ordonnance.statusHistory = ordonnance.statusHistory || [];
+  ordonnance.statusHistory.push({
+    status: nextStatus,
+    changedBy: actor.id,
+    changedAt: now,
+    note: cleanNote
+  });
+
+  if (nextStatus === 'validee') {
+    ordonnance.validatedBy = actor.id;
+    ordonnance.validatedAt = now;
+  } else if (nextStatus === 'delivree') {
+    ordonnance.deliveredBy = actor.id;
+    ordonnance.deliveredAt = now;
+  }
+
+  await ordonnance.save();
+  return sanitizeOrdonnance(ordonnance);
+}
+
 module.exports = {
   validateOrdonnancePayload,
   createOrdonnance,
   listOrdonnances,
   getOrdonnanceById,
+  updateOrdonnanceStatus,
+  ALLOWED_ORDONNANCE_TRANSITIONS,
   sanitizeOrdonnance
 };
