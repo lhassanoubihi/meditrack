@@ -142,11 +142,21 @@ import { OrdonnanceService } from '../../../core/services/ordonnance.service';
 
           <ng-container matColumnDef="actions">
             <th mat-header-cell *matHeaderCellDef>Actions</th>
-            <td mat-cell *matCellDef="let o">
+            <td mat-cell *matCellDef="let o" class="actions-cell">
               <a mat-stroked-button color="primary" [routerLink]="['/ordonnances', o._id]">
                 <mat-icon>visibility</mat-icon>
                 Consulter
               </a>
+              <button
+                mat-stroked-button
+                color="accent"
+                type="button"
+                (click)="onDownloadPdf(o)"
+                [disabled]="downloadingId === o._id"
+              >
+                <mat-icon>picture_as_pdf</mat-icon>
+                {{ downloadingId === o._id ? '...' : 'PDF' }}
+              </button>
             </td>
           </ng-container>
 
@@ -253,6 +263,11 @@ import { OrdonnanceService } from '../../../core/services/ordonnance.service';
       background: #d1fae5;
       color: #065f46;
     }
+    .actions-cell {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
   `]
 })
 export class OrdonnanceListComponent implements OnInit {
@@ -263,6 +278,7 @@ export class OrdonnanceListComponent implements OnInit {
   displayedColumns = ['reference', 'patient', 'doctor', 'items', 'status', 'actions'];
   ordonnances: Ordonnance[] = [];
   loading = false;
+  downloadingId: string | null = null;
   searchTerm = '';
   statusFilter: OrdonnanceStatus | '' = '';
   page = 1;
@@ -311,6 +327,27 @@ export class OrdonnanceListComponent implements OnInit {
     this.page = event.pageIndex + 1;
     this.limit = event.pageSize;
     this.loadOrdonnances();
+  }
+
+  onDownloadPdf(o: Ordonnance): void {
+    if (!o._id || this.downloadingId) {
+      return;
+    }
+    this.downloadingId = o._id;
+    const ref = o.reference || o._id;
+    const filename = `ordonnance-${ref.replace(/[^A-Za-z0-9_-]/g, '')}.pdf`;
+
+    this.ordonnanceService.downloadPdf(o._id).subscribe({
+      next: (blob) => {
+        this.ordonnanceService.savePdfBlob(blob, filename);
+        this.downloadingId = null;
+        this.notification.success('Ordonnance PDF téléchargée avec succès.');
+      },
+      error: () => {
+        this.downloadingId = null;
+        this.notification.error('Impossible de télécharger le PDF de cette ordonnance.');
+      }
+    });
   }
 
   getStatusLabel(status: OrdonnanceStatus): string {

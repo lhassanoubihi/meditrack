@@ -15,6 +15,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { Consultation } from '../../../core/models/consultation.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { ConsultationService } from '../../../core/services/consultation.service';
+import { NotificationService } from '../../../core/services/notification.service';
+import { OrdonnanceService } from '../../../core/services/ordonnance.service';
 
 @Component({
   selector: 'app-patient-consultation-timeline',
@@ -190,9 +192,21 @@ import { ConsultationService } from '../../../core/services/consultation.service
                 color="primary"
                 [routerLink]="['/ordonnances', c.ordonnance._id]"
               >
-                <mat-icon>picture_as_pdf</mat-icon>
+                <mat-icon>description</mat-icon>
                 Accéder à l'ordonnance
               </a>
+
+              <button
+                *ngIf="c.ordonnance"
+                mat-stroked-button
+                color="accent"
+                type="button"
+                (click)="downloadOrdonnancePdf(c.ordonnance._id)"
+                [disabled]="downloadingOrdId === c.ordonnance._id"
+              >
+                <mat-icon>picture_as_pdf</mat-icon>
+                {{ downloadingOrdId === c.ordonnance._id ? 'Téléchargement...' : 'Télécharger PDF' }}
+              </button>
             </div>
           </div>
         </div>
@@ -382,6 +396,8 @@ export class PatientConsultationTimelineComponent implements OnInit, OnChanges {
   private readonly route = inject(ActivatedRoute);
   private readonly consultationService = inject(ConsultationService);
   private readonly authService = inject(AuthService);
+  private readonly ordonnanceService = inject(OrdonnanceService);
+  private readonly notification = inject(NotificationService);
 
   resolvedPatientId = '';
   patientLabel = '';
@@ -390,6 +406,7 @@ export class PatientConsultationTimelineComponent implements OnInit, OnChanges {
   sortOrder: 'desc' | 'asc' = 'desc';
   expandedId: string | null = null;
   loading = false;
+  downloadingOrdId: string | null = null;
 
   get canWriteConsultation(): boolean {
     const role = this.authService.getCurrentUser()?.role;
@@ -448,5 +465,23 @@ export class PatientConsultationTimelineComponent implements OnInit, OnChanges {
       return `Dr. ${c.doctorId.firstName} ${c.doctorId.lastName}${spec}`;
     }
     return 'Médecin traitant';
+  }
+
+  downloadOrdonnancePdf(ordonnanceId: string): void {
+    if (!ordonnanceId || this.downloadingOrdId) {
+      return;
+    }
+    this.downloadingOrdId = ordonnanceId;
+    this.ordonnanceService.downloadPdf(ordonnanceId).subscribe({
+      next: (blob) => {
+        this.ordonnanceService.savePdfBlob(blob, `ordonnance-${ordonnanceId}.pdf`);
+        this.downloadingOrdId = null;
+        this.notification.success('Ordonnance PDF téléchargée avec succès.');
+      },
+      error: () => {
+        this.downloadingOrdId = null;
+        this.notification.error('Impossible de télécharger le PDF de cette ordonnance.');
+      }
+    });
   }
 }

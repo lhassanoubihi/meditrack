@@ -21,6 +21,13 @@ router.get(
 );
 
 router.get(
+  '/:id/pdf',
+  authorize('medecin', 'admin', 'pharmacien', 'infirmier', 'patient'),
+  auditLogger('ORDONNANCE_PDF_DOWNLOAD', 'Ordonnance'),
+  ordonnanceController.downloadPdf
+);
+
+router.get(
   '/:id',
   authorize('medecin', 'admin', 'pharmacien', 'infirmier', 'patient'),
   auditLogger('ORDONNANCE_VIEW', 'Ordonnance'),

@@ -49,4 +49,26 @@ export class OrdonnanceService {
   getById(id: string): Observable<OrdonnanceResponse> {
     return this.http.get<OrdonnanceResponse>(`${this.apiUrl}/${id}`);
   }
+
+  downloadPdf(id: string, inline = false): Observable<Blob> {
+    let httpParams = new HttpParams();
+    if (inline) {
+      httpParams = httpParams.set('inline', 'true');
+    }
+    return this.http.get(`${this.apiUrl}/${id}/pdf`, {
+      params: httpParams,
+      responseType: 'blob'
+    });
+  }
+
+  savePdfBlob(blob: Blob, filename: string): void {
+    const objectUrl = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(objectUrl);
+  }
 }
