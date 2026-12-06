@@ -35,6 +35,19 @@ import { OrdonnanceService } from '../../../core/services/ordonnance.service';
         <mat-icon>arrow_back</mat-icon>
         Retour aux ordonnances
       </a>
+
+      <button
+        *ngIf="ordonnance"
+        mat-raised-button
+        color="primary"
+        type="button"
+        (click)="onDownloadPdf()"
+        [disabled]="downloadingPdf"
+      >
+        <mat-spinner *ngIf="downloadingPdf" diameter="18" class="btn-spinner"></mat-spinner>
+        <mat-icon *ngIf="!downloadingPdf">picture_as_pdf</mat-icon>
+        {{ downloadingPdf ? 'Génération PDF...' : 'Télécharger PDF' }}
+      </button>
     </div>
 
     <div *ngIf="loading" class="loading-box">
@@ -157,7 +170,17 @@ import { OrdonnanceService } from '../../../core/services/ordonnance.service';
   `,
   styles: [`
     .top-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
       margin-bottom: 1rem;
+      max-width: 1020px;
+    }
+    .btn-spinner {
+      display: inline-block;
+      margin-right: 0.45rem;
     }
     .loading-box {
       display: flex;
@@ -324,6 +347,7 @@ export class OrdonnanceDetailComponent implements OnInit {
 
   ordonnance: Ordonnance | null = null;
   loading = false;
+  downloadingPdf = false;
   itemColumns = ['medicationName', 'dosage', 'frequency', 'duration', 'quantity'];
 
   ngOnInit(): void {
@@ -351,6 +375,27 @@ export class OrdonnanceDetailComponent implements OnInit {
 
   getStatusLabel(status: OrdonnanceStatus): string {
     return ORDONNANCE_STATUS_LABELS[status] || status;
+  }
+
+  onDownloadPdf(): void {
+    if (!this.ordonnance?._id || this.downloadingPdf) {
+      return;
+    }
+    this.downloadingPdf = true;
+    const ref = this.ordonnance.reference || this.ordonnance._id;
+    const filename = `ordonnance-${ref.replace(/[^A-Za-z0-9_-]/g, '')}.pdf`;
+
+    this.ordonnanceService.downloadPdf(this.ordonnance._id).subscribe({
+      next: (blob) => {
+        this.ordonnanceService.savePdfBlob(blob, filename);
+        this.downloadingPdf = false;
+        this.notification.success('Ordonnance PDF téléchargée avec succès.');
+      },
+      error: () => {
+        this.downloadingPdf = false;
+        this.notification.error('Impossible de générer le PDF de cette ordonnance.');
+      }
+    });
   }
 
   getDoctorName(o: Ordonnance): string {

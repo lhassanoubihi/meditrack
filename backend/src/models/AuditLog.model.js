@@ -12,7 +12,8 @@ const AUDIT_ACTIONS = Object.freeze([
   'CONSULTATION_VIEW',
   'CONSULTATION_UPDATE',
   'ORDONNANCE_CREATE',
-  'ORDONNANCE_VIEW'
+  'ORDONNANCE_VIEW',
+  'ORDONNANCE_PDF_DOWNLOAD'
 ]);
 
 const auditLogSchema = new mongoose.Schema(
