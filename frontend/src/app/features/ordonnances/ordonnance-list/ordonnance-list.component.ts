@@ -318,12 +318,21 @@ export class OrdonnanceListComponent implements OnInit {
   onChangeStatus(o: Ordonnance, nextStatus: 'validee' | 'delivree'): void {
     if (!o._id) return;
     this.ordonnanceService.updateStatus(o._id, nextStatus).subscribe({
-      next: () => {
+      next: (res) => {
         this.notification.success(
           nextStatus === 'validee'
             ? 'Ordonnance validée avec succès.'
             : 'Ordonnance délivrée avec succès.'
         );
+        const ordWithAlerts = res.data?.ordonnance as
+          | (Ordonnance & { stockAlerts?: { name: string; quantity: number }[] })
+          | undefined;
+        if (ordWithAlerts?.stockAlerts && ordWithAlerts.stockAlerts.length > 0) {
+          const names = ordWithAlerts.stockAlerts
+            .map((a) => `${a.name} (${a.quantity})`)
+            .join(', ');
+          this.notification.warning(`Alerte seuil stock bas : ${names}`);
+        }
         this.loadOrdonnances();
       }
     });
