@@ -460,8 +460,69 @@ async function updateOrdonnanceStatus(id, { status, note = '' } = {}, actor) {
     ordonnance.deliveredAt = now;
   }
 
+  let stockAlerts = [];
+  if (nextStatus === 'delivree') {
+    stockAlerts = await decrementStockForOrdonnance(ordonnance, actor.id);
+  }
+
   await ordonnance.save();
-  return sanitizeOrdonnance(ordonnance);
+  const result = sanitizeOrdonnance(ordonnance);
+  if (nextStatus === 'delivree') {
+    result.stockAlerts = stockAlerts;
+  }
+  return result;
+}
+
+async function decrementStockForOrdonnance(ordonnance, actorId) {
+  const decremented = [];
+  const stockAlerts = [];
+
+  try {
+    for (const item of ordonnance.items || []) {
+      if (!item || !item.medicamentId) {
+        continue;
+      }
+      const qty = Math.max(1, Number(item.quantity) || 1);
+      const updated = await Medicament.findOneAndUpdate(
+        { _id: item.medicamentId, quantity: { $gte: qty } },
+        { $inc: { quantity: -qty }, $set: { updatedBy: actorId } },
+        { new: true }
+      );
+
+      if (!updated) {
+        const existingMed = await Medicament.findById(item.medicamentId);
+        if (existingMed) {
+          throw new AppError(
+            `Stock insuffisant pour '${existingMed.name}' (disponible : ${existingMed.quantity}, requis : ${qty})`,
+            409
+          );
+        }
+        continue;
+      }
+
+      decremented.push({ medicamentId: item.medicamentId, qty });
+      if (Number(updated.quantity) <= Number(updated.minThreshold)) {
+        stockAlerts.push({
+          medicamentId: String(updated._id),
+          name: updated.name,
+          code: updated.code,
+          quantity: updated.quantity,
+          minThreshold: updated.minThreshold
+        });
+      }
+    }
+  } catch (err) {
+    // Rollback atomique des décrémentations déjà effectuées dans ce lot
+    for (const entry of decremented) {
+      await Medicament.findOneAndUpdate(
+        { _id: entry.medicamentId },
+        { $inc: { quantity: entry.qty } }
+      );
+    }
+    throw err;
+  }
+
+  return stockAlerts;
 }
 
 module.exports = {

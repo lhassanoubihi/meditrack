@@ -50,6 +50,22 @@ import { NotificationService } from '../../../core/services/notification.service
       </p>
     </div>
 
+    <div *ngIf="lowStockCount > 0" class="low-stock-banner">
+      <mat-icon>warning</mat-icon>
+      <span>
+        <strong>Alerte stock bas :</strong> {{ lowStockCount }} médicament(s) sous le seuil minimum.
+      </span>
+      <button
+        *ngIf="!lowStockOnly"
+        mat-stroked-button
+        color="warn"
+        type="button"
+        (click)="lowStockOnly = true; onSearch()"
+      >
+        Filtrer les alertes
+      </button>
+    </div>
+
     <mat-card *ngIf="canManageStock" class="form-card">
       <h3>{{ editingId ? 'Modifier le médicament' : 'Ajouter un médicament au stock' }}</h3>
 
@@ -231,6 +247,18 @@ import { NotificationService } from '../../../core/services/notification.service
   `,
   styles: [`
     .header-block { margin-bottom: 1.25rem; }
+    .low-stock-banner {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      background: #ffebee;
+      color: #b71c1c;
+      border-left: 4px solid #c62828;
+      padding: 0.85rem 1.25rem;
+      border-radius: 8px;
+      margin-bottom: 1.25rem;
+    }
     .page-title { display: flex; align-items: center; gap: 0.5rem; margin: 0; }
     .page-subtitle { margin: 0.25rem 0 0; color: #627d98; font-size: 0.92rem; }
     .form-card, .list-card { padding: 1.5rem; margin-bottom: 1.25rem; }
@@ -306,6 +334,7 @@ export class StockManagementComponent implements OnInit {
   ];
 
   medicaments: Medicament[] = [];
+  lowStockCount = 0;
   searchTerm = '';
   lowStockOnly = false;
   page = 1;
@@ -347,6 +376,7 @@ export class StockManagementComponent implements OnInit {
       .subscribe({
         next: (res) => {
           this.medicaments = res.data.medicaments;
+          this.lowStockCount = res.data.summary?.lowStockCount ?? 0;
           this.total = res.data.pagination.total;
           this.loading = false;
         },
