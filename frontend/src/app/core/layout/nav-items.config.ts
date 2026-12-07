@@ -73,6 +73,13 @@ export const ROLE_NAV_ITEMS: NavMenuItem[] = [
     exact: true
   },
   {
+    label: 'Stock Médicaments',
+    route: '/pharmacy/stock',
+    icon: 'medication',
+    roles: ['pharmacien', 'admin'],
+    section: 'principal'
+  },
+  {
     label: 'Mon Espace Patient',
     route: '/patient',
     icon: 'personal_injury',
@@ -112,6 +119,36 @@ export const ROLE_NAV_ITEMS: NavMenuItem[] = [
     label: 'Mes disponibilités',
     route: '/rendezvous/disponibilites',
     icon: 'schedule',
+    roles: ['medecin', 'admin'],
+    section: 'principal'
+  },
+  {
+    label: 'Consultations',
+    route: '/consultations',
+    icon: 'description',
+    roles: ['medecin', 'admin', 'infirmier'],
+    section: 'principal',
+    exact: true
+  },
+  {
+    label: 'Nouvelle consultation',
+    route: '/consultations/new',
+    icon: 'post_add',
+    roles: ['medecin', 'admin'],
+    section: 'principal'
+  },
+  {
+    label: 'Ordonnances',
+    route: '/ordonnances',
+    icon: 'receipt_long',
+    roles: ['medecin', 'admin', 'pharmacien', 'infirmier', 'patient'],
+    section: 'principal',
+    exact: true
+  },
+  {
+    label: 'Nouvelle ordonnance',
+    route: '/ordonnances/new',
+    icon: 'medication',
     roles: ['medecin', 'admin'],
     section: 'principal'
   },

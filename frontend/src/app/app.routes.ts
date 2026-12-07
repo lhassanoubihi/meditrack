@@ -47,6 +47,20 @@ export const routes: Routes = [
       import('./features/rendezvous/rendezvous.routes').then((m) => m.RENDEZVOUS_ROUTES)
   },
   {
+    path: 'consultations',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['medecin', 'admin', 'infirmier', 'patient'] },
+    loadChildren: () =>
+      import('./features/consultations/consultations.routes').then((m) => m.CONSULTATION_ROUTES)
+  },
+  {
+    path: 'ordonnances',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['medecin', 'admin', 'pharmacien', 'infirmier', 'patient'] },
+    loadChildren: () =>
+      import('./features/ordonnances/ordonnances.routes').then((m) => m.ORDONNANCE_ROUTES)
+  },
+  {
     path: 'medecin',
     canActivate: [authGuard, roleGuard],
     data: {
@@ -75,6 +89,13 @@ export const routes: Routes = [
       import('./features/dashboard/role-home/role-home.component').then(
         (m) => m.RoleHomeComponent
       )
+  },
+  {
+    path: 'pharmacy',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['pharmacien', 'admin', 'medecin', 'infirmier'] },
+    loadChildren: () =>
+      import('./features/pharmacy/pharmacy.routes').then((m) => m.PHARMACY_ROUTES)
   },
   {
     path: 'pharmacien',

@@ -30,6 +30,14 @@ router.get(
 );
 
 router.get(
+  '/:id/consultations',
+  authenticate,
+  authorize('admin', 'medecin', 'infirmier', 'patient'),
+  auditLogger('CONSULTATION_VIEW', 'Consultation'),
+  patientController.listConsultations
+);
+
+router.get(
   '/:id',
   authenticate,
   authorize('admin', 'medecin', 'infirmier'),
