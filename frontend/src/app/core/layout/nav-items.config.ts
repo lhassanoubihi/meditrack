@@ -27,6 +27,13 @@ export const ROLE_NAV_ITEMS: NavMenuItem[] = [
     exact: true
   },
   {
+    label: 'Tableau de bord KPI',
+    route: '/dashboard',
+    icon: 'dashboard',
+    roles: ['admin'],
+    section: 'principal'
+  },
+  {
     label: 'Personnel médical',
     route: '/admin/users',
     icon: 'manage_accounts',
@@ -49,9 +56,9 @@ export const ROLE_NAV_ITEMS: NavMenuItem[] = [
     section: 'principal'
   },
   {
-    label: 'Espace Médecin',
+    label: 'Tableau de bord Médecin',
     route: '/medecin',
-    icon: 'medical_services',
+    icon: 'dashboard',
     roles: ['medecin'],
     section: 'principal',
     exact: true

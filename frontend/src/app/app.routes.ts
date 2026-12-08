@@ -61,18 +61,21 @@ export const routes: Routes = [
       import('./features/ordonnances/ordonnances.routes').then((m) => m.ORDONNANCE_ROUTES)
   },
   {
+    path: 'dashboard',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['medecin', 'admin'] },
+    loadComponent: () =>
+      import('./features/dashboard/doctor-dashboard/doctor-dashboard.component').then(
+        (m) => m.DoctorDashboardComponent
+      )
+  },
+  {
     path: 'medecin',
     canActivate: [authGuard, roleGuard],
-    data: {
-      roles: ['medecin'],
-      title: 'Espace Médecin',
-      description:
-        'Dossiers patients, disponibilités, calendrier des RDV, consultations et ordonnances PDF.',
-      icon: 'medical_services'
-    },
+    data: { roles: ['medecin'] },
     loadComponent: () =>
-      import('./features/dashboard/role-home/role-home.component').then(
-        (m) => m.RoleHomeComponent
+      import('./features/dashboard/doctor-dashboard/doctor-dashboard.component').then(
+        (m) => m.DoctorDashboardComponent
       )
   },
   {
