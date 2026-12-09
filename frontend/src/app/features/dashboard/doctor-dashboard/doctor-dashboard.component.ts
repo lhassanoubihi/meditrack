@@ -62,6 +62,11 @@ import { StatsService } from '../../../core/services/stats.service';
           <mat-icon>medication</mat-icon>
           Nouvelle ordonnance
         </a>
+
+        <a mat-stroked-button routerLink="/stats/specialites">
+          <mat-icon>bar_chart</mat-icon>
+          Statistiques
+        </a>
       </div>
     </div>
 

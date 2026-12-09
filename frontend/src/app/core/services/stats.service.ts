@@ -3,7 +3,10 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { DashboardStatsResponse } from '../models/stats.model';
+import {
+  DashboardStatsResponse,
+  SpecialtyStatsResponse
+} from '../models/stats.model';
 
 @Injectable({
   providedIn: 'root'
@@ -24,6 +27,22 @@ export class StatsService {
       httpParams = httpParams.set('doctorId', params.doctorId);
     }
     return this.http.get<DashboardStatsResponse>(`${this.apiUrl}/dashboard`, {
+      params: httpParams
+    });
+  }
+
+  getSpecialtyStats(params?: {
+    from?: string;
+    to?: string;
+  }): Observable<SpecialtyStatsResponse> {
+    let httpParams = new HttpParams();
+    if (params?.from && params.from.trim()) {
+      httpParams = httpParams.set('from', params.from.trim());
+    }
+    if (params?.to && params.to.trim()) {
+      httpParams = httpParams.set('to', params.to.trim());
+    }
+    return this.http.get<SpecialtyStatsResponse>(`${this.apiUrl}/specialites`, {
       params: httpParams
     });
   }

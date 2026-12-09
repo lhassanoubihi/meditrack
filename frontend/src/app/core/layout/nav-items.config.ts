@@ -34,6 +34,13 @@ export const ROLE_NAV_ITEMS: NavMenuItem[] = [
     section: 'principal'
   },
   {
+    label: 'Statistiques Spécialités',
+    route: '/stats/specialites',
+    icon: 'bar_chart',
+    roles: ['admin', 'medecin'],
+    section: 'principal'
+  },
+  {
     label: 'Personnel médical',
     route: '/admin/users',
     icon: 'manage_accounts',

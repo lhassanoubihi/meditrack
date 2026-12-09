@@ -12,4 +12,16 @@ router.get(
   statsController.getDashboard
 );
 
+router.get(
+  '/specialites',
+  authorize('admin', 'medecin'),
+  statsController.getSpecialtyStats
+);
+
+router.get(
+  '/specialties',
+  authorize('admin', 'medecin'),
+  statsController.getSpecialtyStats
+);
+
 module.exports = router;

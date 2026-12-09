@@ -70,6 +70,15 @@ export const routes: Routes = [
       )
   },
   {
+    path: 'stats/specialites',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['admin', 'medecin'] },
+    loadComponent: () =>
+      import('./features/dashboard/specialty-stats/specialty-stats.component').then(
+        (m) => m.SpecialtyStatsComponent
+      )
+  },
+  {
     path: 'medecin',
     canActivate: [authGuard, roleGuard],
     data: { roles: ['medecin'] },
