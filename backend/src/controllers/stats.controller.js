@@ -12,6 +12,19 @@ async function getDashboard(req, res, next) {
   }
 }
 
+async function getSpecialtyStats(req, res, next) {
+  try {
+    const stats = await statsService.getSpecialtyStats(req.query, req.user);
+    return res.status(200).json({
+      status: 'success',
+      data: stats
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
-  getDashboard
+  getDashboard,
+  getSpecialtyStats
 };

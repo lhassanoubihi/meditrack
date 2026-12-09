@@ -4,6 +4,7 @@ const { Patient } = require('../models/Patient.model');
 const { Consultation } = require('../models/Consultation.model');
 const { Ordonnance } = require('../models/Ordonnance.model');
 const { Medicament } = require('../models/Medicament.model');
+const { User } = require('../models/User.model');
 const { AppError } = require('../middlewares/errorHandler.middleware');
 
 function formatDateYYYYMMDD(date = new Date()) {
@@ -263,8 +264,302 @@ async function getDoctorDashboardStats(query = {}, actor) {
   };
 }
 
+const DEFAULT_SPECIALTY_LABEL = 'Médecine générale';
+
+function buildSpecialtyLookupStages() {
+  return [
+    {
+      $lookup: {
+        from: 'users',
+        localField: 'doctorId',
+        foreignField: '_id',
+        as: 'doctor'
+      }
+    },
+    {
+      $unwind: {
+        path: '$doctor',
+        preserveNullAndEmptyArrays: true
+      }
+    },
+    {
+      $addFields: {
+        specialty: {
+          $cond: [
+            {
+              $and: [
+                { $ne: ['$doctor.specialite', null] },
+                { $ne: ['$doctor.specialite', ''] }
+              ]
+            },
+            '$doctor.specialite',
+            DEFAULT_SPECIALTY_LABEL
+          ]
+        }
+      }
+    }
+  ];
+}
+
+async function safeAggregate(Model, pipeline) {
+  if (!canQueryModel(Model, 'aggregate')) {
+    return [];
+  }
+  const rows = await Model.aggregate(pipeline);
+  return Array.isArray(rows) ? rows : [];
+}
+
+async function getSpecialtyStats(query = {}, actor) {
+  if (!actor || !['admin', 'medecin'].includes(actor.role)) {
+    throw new AppError('Accès réservé aux administrateurs et médecins', 403);
+  }
+
+  let from = null;
+  let to = null;
+
+  if (query.from !== undefined && query.from !== null && String(query.from).trim() !== '') {
+    const rawFrom = String(query.from).trim();
+    if (!DATE_REGEX.test(rawFrom)) {
+      throw new AppError('Paramètre "from" invalide (attendu : YYYY-MM-DD)', 400);
+    }
+    from = rawFrom;
+  }
+
+  if (query.to !== undefined && query.to !== null && String(query.to).trim() !== '') {
+    const rawTo = String(query.to).trim();
+    if (!DATE_REGEX.test(rawTo)) {
+      throw new AppError('Paramètre "to" invalide (attendu : YYYY-MM-DD)', 400);
+    }
+    to = rawTo;
+  }
+
+  if (from && to && from > to) {
+    throw new AppError('La date de début ("from") doit être antérieure ou égale à la date de fin ("to")', 400);
+  }
+
+  const rdvMatch = {};
+  if (from || to) {
+    rdvMatch.date = {};
+    if (from) rdvMatch.date.$gte = from;
+    if (to) rdvMatch.date.$lte = to;
+  }
+
+  const consultMatch = {};
+  if (from || to) {
+    consultMatch.consultationDate = {};
+    if (from) consultMatch.consultationDate.$gte = new Date(`${from}T00:00:00.000Z`);
+    if (to) consultMatch.consultationDate.$lte = new Date(`${to}T23:59:59.999Z`);
+  }
+
+  const rdvBySpecialtyPipeline = [
+    ...(Object.keys(rdvMatch).length > 0 ? [{ $match: rdvMatch }] : []),
+    ...buildSpecialtyLookupStages(),
+    {
+      $group: {
+        _id: '$specialty',
+        rendezVousCount: { $sum: 1 },
+        confirmedCount: {
+          $sum: { $cond: [{ $eq: ['$status', 'confirme'] }, 1, 0] }
+        },
+        completedCount: {
+          $sum: { $cond: [{ $eq: ['$status', 'termine'] }, 1, 0] }
+        },
+        cancelledCount: {
+          $sum: { $cond: [{ $in: ['$status', ['annule', 'refuse']] }, 1, 0] }
+        }
+      }
+    },
+    { $sort: { rendezVousCount: -1, _id: 1 } }
+  ];
+
+  const consultBySpecialtyPipeline = [
+    ...(Object.keys(consultMatch).length > 0 ? [{ $match: consultMatch }] : []),
+    ...buildSpecialtyLookupStages(),
+    {
+      $group: {
+        _id: '$specialty',
+        consultationsCount: { $sum: 1 }
+      }
+    },
+    { $sort: { consultationsCount: -1, _id: 1 } }
+  ];
+
+  const doctorsBySpecialtyPipeline = [
+    { $match: { role: 'medecin', isActive: { $ne: false } } },
+    {
+      $addFields: {
+        specialty: {
+          $cond: [
+            {
+              $and: [
+                { $ne: ['$specialite', null] },
+                { $ne: ['$specialite', ''] }
+              ]
+            },
+            '$specialite',
+            DEFAULT_SPECIALTY_LABEL
+          ]
+        }
+      }
+    },
+    {
+      $group: {
+        _id: '$specialty',
+        doctorsCount: { $sum: 1 }
+      }
+    },
+    { $sort: { doctorsCount: -1, _id: 1 } }
+  ];
+
+  const rdvMonthlyPipeline = [
+    ...(Object.keys(rdvMatch).length > 0 ? [{ $match: rdvMatch }] : []),
+    {
+      $group: {
+        _id: { $substrBytes: ['$date', 0, 7] },
+        rendezVousCount: { $sum: 1 }
+      }
+    },
+    { $sort: { _id: 1 } }
+  ];
+
+  const consultMonthlyPipeline = [
+    ...(Object.keys(consultMatch).length > 0 ? [{ $match: consultMatch }] : []),
+    {
+      $group: {
+        _id: {
+          $dateToString: {
+            format: '%Y-%m',
+            date: '$consultationDate'
+          }
+        },
+        consultationsCount: { $sum: 1 }
+      }
+    },
+    { $sort: { _id: 1 } }
+  ];
+
+  const rdvStatusPipeline = [
+    ...(Object.keys(rdvMatch).length > 0 ? [{ $match: rdvMatch }] : []),
+    {
+      $group: {
+        _id: '$status',
+        count: { $sum: 1 }
+      }
+    },
+    { $sort: { count: -1, _id: 1 } }
+  ];
+
+  const [
+    rdvBySpecialtyRows,
+    consultBySpecialtyRows,
+    doctorsBySpecialtyRows,
+    rdvMonthlyRows,
+    consultMonthlyRows,
+    rdvStatusRows
+  ] = await Promise.all([
+    safeAggregate(RendezVous, rdvBySpecialtyPipeline),
+    safeAggregate(Consultation, consultBySpecialtyPipeline),
+    safeAggregate(User, doctorsBySpecialtyPipeline),
+    safeAggregate(RendezVous, rdvMonthlyPipeline),
+    safeAggregate(Consultation, consultMonthlyPipeline),
+    safeAggregate(RendezVous, rdvStatusPipeline)
+  ]);
+
+  const specialtyMap = new Map();
+  const ensureSpecialty = (rawName) => {
+    const name = rawName && String(rawName).trim() ? String(rawName).trim() : DEFAULT_SPECIALTY_LABEL;
+    if (!specialtyMap.has(name)) {
+      specialtyMap.set(name, {
+        specialty: name,
+        rendezVousCount: 0,
+        consultationsCount: 0,
+        confirmedCount: 0,
+        completedCount: 0,
+        cancelledCount: 0,
+        doctorsCount: 0
+      });
+    }
+    return specialtyMap.get(name);
+  };
+
+  for (const row of rdvBySpecialtyRows) {
+    const entry = ensureSpecialty(row._id);
+    entry.rendezVousCount += Number(row.rendezVousCount) || 0;
+    entry.confirmedCount += Number(row.confirmedCount) || 0;
+    entry.completedCount += Number(row.completedCount) || 0;
+    entry.cancelledCount += Number(row.cancelledCount) || 0;
+  }
+
+  for (const row of consultBySpecialtyRows) {
+    const entry = ensureSpecialty(row._id);
+    entry.consultationsCount += Number(row.consultationsCount) || 0;
+  }
+
+  for (const row of doctorsBySpecialtyRows) {
+    const entry = ensureSpecialty(row._id);
+    entry.doctorsCount += Number(row.doctorsCount) || 0;
+  }
+
+  const bySpecialty = Array.from(specialtyMap.values()).sort((a, b) => {
+    const totalA = a.rendezVousCount + a.consultationsCount;
+    const totalB = b.rendezVousCount + b.consultationsCount;
+    if (totalB !== totalA) return totalB - totalA;
+    return a.specialty.localeCompare(b.specialty, 'fr');
+  });
+
+  const monthMap = new Map();
+  const ensureMonth = (month) => {
+    if (!monthMap.has(month)) {
+      monthMap.set(month, {
+        month,
+        rendezVousCount: 0,
+        consultationsCount: 0
+      });
+    }
+    return monthMap.get(month);
+  };
+
+  for (const row of rdvMonthlyRows) {
+    if (row && row._id) {
+      ensureMonth(String(row._id)).rendezVousCount += Number(row.rendezVousCount) || 0;
+    }
+  }
+  for (const row of consultMonthlyRows) {
+    if (row && row._id) {
+      ensureMonth(String(row._id)).consultationsCount += Number(row.consultationsCount) || 0;
+    }
+  }
+
+  const monthlyTrend = Array.from(monthMap.values()).sort((a, b) =>
+    a.month.localeCompare(b.month)
+  );
+
+  const rdvStatusDistribution = (rdvStatusRows || [])
+    .filter((row) => row && row._id)
+    .map((row) => ({
+      status: String(row._id),
+      count: Number(row.count) || 0
+    }));
+
+  const totals = {
+    totalRendezVous: bySpecialty.reduce((sum, s) => sum + s.rendezVousCount, 0),
+    totalConsultations: bySpecialty.reduce((sum, s) => sum + s.consultationsCount, 0),
+    totalDoctors: bySpecialty.reduce((sum, s) => sum + s.doctorsCount, 0),
+    specialtiesCount: bySpecialty.length
+  };
+
+  return {
+    period: { from, to },
+    totals,
+    bySpecialty,
+    monthlyTrend,
+    rdvStatusDistribution
+  };
+}
+
 module.exports = {
   formatDateYYYYMMDD,
   getMonthRange,
-  getDoctorDashboardStats
+  getDoctorDashboardStats,
+  getSpecialtyStats
 };

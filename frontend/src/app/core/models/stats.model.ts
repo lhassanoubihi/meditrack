@@ -56,3 +56,47 @@ export interface DashboardStatsResponse {
   status: 'success';
   data: DashboardStatsData;
 }
+
+export interface SpecialtyStatItem {
+  specialty: string;
+  rendezVousCount: number;
+  consultationsCount: number;
+  confirmedCount: number;
+  completedCount: number;
+  cancelledCount: number;
+  doctorsCount: number;
+}
+
+export interface MonthlyTrendItem {
+  month: string;
+  rendezVousCount: number;
+  consultationsCount: number;
+}
+
+export interface RdvStatusDistributionItem {
+  status: string;
+  count: number;
+}
+
+export interface SpecialtyStatsTotals {
+  totalRendezVous: number;
+  totalConsultations: number;
+  totalDoctors: number;
+  specialtiesCount: number;
+}
+
+export interface SpecialtyStatsData {
+  period: {
+    from: string | null;
+    to: string | null;
+  };
+  totals: SpecialtyStatsTotals;
+  bySpecialty: SpecialtyStatItem[];
+  monthlyTrend: MonthlyTrendItem[];
+  rdvStatusDistribution: RdvStatusDistributionItem[];
+}
+
+export interface SpecialtyStatsResponse {
+  status: 'success';
+  data: SpecialtyStatsData;
+}
