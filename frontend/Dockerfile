@@ -3,6 +3,8 @@ FROM node:20-alpine AS build
 
 WORKDIR /app
 
+ENV CYPRESS_INSTALL_BINARY=0
+
 COPY package*.json ./
 RUN if [ -f package.json ]; then npm install; fi
 

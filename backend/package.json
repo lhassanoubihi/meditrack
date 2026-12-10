@@ -8,6 +8,7 @@
     "dev": "nodemon src/server.js",
     "lint": "node --check src/server.js src/routes/health.routes.js",
     "test": "jest --coverage",
+    "seed": "node src/seeds/demo.seed.js",
     "seed:e2e": "node src/seeds/e2e.seed.js"
   },
   "dependencies": {
