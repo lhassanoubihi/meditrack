@@ -12,11 +12,11 @@
 
 | Sprint | Période | Epics | Stories livrées | Story Points | Tag Release |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Sprint 1** | 22–25 nov. 2026 | `MED-1` | `US-01` → `US-07` (7/7) | 25 / 25 pts | `v0.1-sprint1` |
-| **Sprint 2** | 26–29 nov. 2026 | `MED-2` | `US-08` → `US-14` (7/7) | 23 / 23 pts | `v0.2-sprint2` |
-| **Sprint 3** | 30 nov.–03 déc. 2026 | `MED-3` | `US-15` → `US-21` (7/7) | 26 / 26 pts | `v0.3-sprint3` |
+| **Sprint 1** | 22–25 nov. 2026 | `MED-1` | `US-01` → `US-07` (7/7) | 30 / 30 pts | `v0.1-sprint1` |
+| **Sprint 2** | 26–29 nov. 2026 | `MED-2` | `US-08` → `US-14` (7/7) | 28 / 28 pts | `v0.2-sprint2` |
+| **Sprint 3** | 30 nov.–03 déc. 2026 | `MED-3` | `US-15` → `US-21` (7/7) | 25 / 25 pts | `v0.3-sprint3` |
 | **Sprint 4** | 04–07 déc. 2026 | `MED-4`, `MED-5` | `US-22` → `US-28` (7/7) | 29 / 29 pts | `v0.4-sprint4` |
-| **Sprint 5** | 08–13 déc. 2026 | `MED-6`, `MED-7` | `US-29` → `US-34` (6/6) | 37 / 37 pts | `v1.0-final` |
+| **Sprint 5** | 08–13 déc. 2026 | `MED-6`, `MED-7` | `US-29` → `US-34` (6/6) | 28 / 28 pts | `v1.0-final` |
 | **Total** | **21 jours** | **7 Epics** | **34 / 34 Stories** | **140 / 140 pts (100 %)** | — |
 
 ### A.2 Rétrospectives Clés (Sprints 1 à 5)
