@@ -31,7 +31,7 @@
 
 ## Résumé
 
-**MediTrack** est une plateforme web full-stack (**MEAN Stack : MongoDB, Express.js, Angular 17, Node.js**) conçue pour digitaliser et sécuriser le cycle complet de gestion médicale d'un établissement de santé. Elle fédère cinq profils utilisateurs (**Administrateur, Médecin, Infirmier, Pharmacien et Patient**) autour d'une interface unique sécurisée par **JWT**, **2FA TOTP** et **chiffrement AES-256-GCM** conforme aux exigences RGPD. Le projet a été conduit sur **21 jours** selon la méthodologie **Agile SCRUM** sous **Jira Software** (5 Sprints, 7 Epics, 34 User Stories, 140 Story Points), avec intégration continue **GitHub Actions**, conteneurisation **Docker Compose** et couverture de tests automatisés **Jest (87,6 %+)** et **Cypress E2E**.
+**MediTrack** est une plateforme web full-stack (**MEAN Stack : MongoDB, Express.js, Angular 17, Node.js**) conçue pour digitaliser et sécuriser le cycle complet de gestion médicale d'un établissement de santé. Elle fédère cinq profils utilisateurs (**Administrateur, Médecin, Infirmier, Pharmacien et Patient**) autour d'une interface unique sécurisée par **JWT**, **2FA TOTP** et **chiffrement AES-256-GCM** conforme aux exigences RGPD. Le projet a été conduit sur **21 jours** selon la méthodologie **Agile SCRUM** sous **Jira Software** (5 Sprints, 7 Epics, 34 User Stories, 140 Story Points), avec intégration continue **GitHub Actions**, conteneurisation **Docker Compose** et couverture de tests automatisés **Jest (88,38 % lignes · 31 suites BE + 7 suites FE)** et **Cypress E2E**.
 
 ---
 
@@ -53,9 +53,10 @@ Afin de répondre à ces enjeux, **MediTrack** vise quatre objectifs majeurs :
 
 ### 1.3 Organisation du Rapport
 Ce rapport présente successivement :
-- **Chapitre 2** : L'analyse des besoins fonctionnels et non fonctionnels ;
-- **Chapitre 3** : La conception logicielle UML et la modélisation des processus métier BPMN 2.0 ;
-- **Chapitre 5** : L'architecture technique MEAN, la sécurité RGPD et l'API REST ;
-- **Chapitre 6** : La gestion de projet Agile SCRUM et le suivi Jira sur les 5 Sprints ;
-- **Chapitre 7** : Le code source commenté et la stratégie de tests (Jest, Angular, Cypress) ;
-- **Chapitre 8** : Les annexes Jira, le guide de déploiement et la configuration Docker Compose.
+- **Chapitre 2** : L'analyse des besoins fonctionnels, non fonctionnels et la matrice RBAC ;
+- **Chapitre 3** : La conception logicielle UML 2.5 et la modélisation des processus métier BPMN 2.0 ;
+- **Chapitre 4** : L'architecture technique MEAN, la sécurité RGPD et l'API REST ;
+- **Chapitre 5** : La gestion de projet Agile SCRUM et le suivi Jira sur les 5 Sprints ;
+- **Chapitre 6** : Le code source commenté et la stratégie de tests (Jest, Angular, Cypress) ;
+- **Chapitre 7** : Le guide de déploiement Docker Compose et les annexes Jira ;
+- **Chapitre 8** : La conclusion générale et les perspectives d'évolution.

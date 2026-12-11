@@ -6,7 +6,7 @@ La plateforme MediTrack gère **5 rôles distincts**, protégés en double couch
 
 | Rôle | Responsabilités principales | Accès clés |
 | :--- | :--- | :--- |
-| **Administrateur (`admin`)** | Gestion des comptes personnel, supervision globale, audit RGPD, statistiques | `/admin/users`, `/api/audit`, `/api/stats/*` |
+| **Administrateur (`admin`)** | Gestion des comptes personnel, supervision globale, audit RGPD, statistiques | `/admin/users`, `/api/audit-logs`, `/api/stats/*` |
 | **Médecin (`medecin`)** | Disponibilités, validation RDV, dossiers patients, consultations, ordonnances PDF, KPIs | `/medecin`, `/patients`, `/consultations`, `/ordonnances` |
 | **Infirmier (`infirmier`)** | Consultation et mise à jour des dossiers patients, suivi des consultations | `/infirmier`, `/patients`, `/rendezvous` |
 | **Pharmacien (`pharmacien`)** | Validation et délivrance des ordonnances, gestion du stock médicaments & alertes seuil | `/pharmacien`, `/ordonnances`, `/pharmacy/stock` |
@@ -18,9 +18,9 @@ La plateforme MediTrack gère **5 rôles distincts**, protégés en double couch
 
 | Epic | Intitulé | User Stories couvertes | Story Points |
 | :---: | :--- | :--- | :---: |
-| **E1 (`MED-1`)** | Infrastructure, Auth & Sécurité | `US-01` à `US-07` (Docker MEAN, CI, Register/Login JWT, 2FA TOTP, RBAC, Gestion personnel) | 25 pts |
-| **E2 (`MED-2`)** | Dossier Patient & RGPD | `US-08` à `US-14` (CRUD Patient, recherche/pagination, archivage, UI rôle, AES-256-GCM + AuditLog) | 23 pts |
-| **E3 (`MED-3`)** | Rendez-vous & Notifications | `US-15` à `US-21` (Disponibilités, réservation, statuts, FullCalendar, Cron Email, Twilio SMS, Anti-conflit 409) | 26 pts |
+| **E1 (`MED-1`)** | Infrastructure, Auth & Sécurité | `US-01` à `US-07` (Docker MEAN, CI, Register/Login JWT, 2FA TOTP, RBAC, Gestion personnel) | 30 pts |
+| **E2 (`MED-2`)** | Dossier Patient & RGPD | `US-08` à `US-14` (CRUD Patient, recherche/pagination, archivage, UI rôle, AES-256-GCM + AuditLog) | 28 pts |
+| **E3 (`MED-3`)** | Rendez-vous & Notifications | `US-15` à `US-21` (Disponibilités, réservation, statuts, FullCalendar, Cron Email, Twilio SMS, Anti-conflit 409) | 25 pts |
 | **E4 (`MED-4`)** | Consultations & Ordonnances | `US-22` à `US-25` (Compte-rendu/diagnostic, ordonnance numérique, PDF PDFKit, timeline historique) | 18 pts |
 | **E5 (`MED-5`)** | Pharmacie & Gestion de Stock | `US-26` à `US-28` (Validation/délivrance pharmacien, CRUD stock, décrémentation atomique + alerte seuil) | 11 pts |
 | **E6 (`MED-6`)** | Statistiques & Tableaux de Bord | `US-29` à `US-30` (Dashboard KPI médecin, agrégations MongoDB + graphiques Chart.js par spécialité) | 10 pts |
