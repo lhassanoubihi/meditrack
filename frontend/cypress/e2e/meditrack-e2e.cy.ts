@@ -126,6 +126,28 @@ describe('US-31 — Scénario E2E complet MediTrack (Login 2FA > RDV > Consultat
       }
     }).as('listConsultations');
 
+    cy.intercept('GET', '**/api/patients*', {
+      statusCode: 200,
+      body: {
+        status: 'success',
+        data: {
+          patients: [mockPatient],
+          pagination: { page: 1, limit: 20, total: 1, totalPages: 1 }
+        }
+      }
+    }).as('listPatients');
+
+    cy.intercept('GET', '**/api/users*', {
+      statusCode: 200,
+      body: {
+        status: 'success',
+        data: {
+          users: [mockDoctor],
+          pagination: { page: 1, limit: 20, total: 1, totalPages: 1 }
+        }
+      }
+    }).as('listUsers');
+
     cy.intercept('GET', '**/api/ordonnances*', {
       statusCode: 200,
       body: {
@@ -149,7 +171,7 @@ describe('US-31 — Scénario E2E complet MediTrack (Login 2FA > RDV > Consultat
     cy.wait('@dashboardStats');
 
     // 3. Consultation de la liste des Rendez-vous
-    cy.visit('/rendezvous');
+    cy.visit('/rendezvous/list');
     cy.wait('@listRdv');
     cy.contains('Consultation de suivi E2E').should('be.visible');
 
