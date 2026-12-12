@@ -1,15 +1,9 @@
 const PDFDocument = require('pdfkit');
 
 const STATUS_LABELS = Object.freeze({
-  emise: 'ÉMISE',
-  validee: 'VALIDÉE',
-  delivree: 'DÉLIVRÉE'
-});
-
-const STATUS_COLORS = Object.freeze({
-  emise: { bg: '#DBEAFE', text: '#1E40AF' },
-  validee: { bg: '#FEF3C7', text: '#92400E' },
-  delivree: { bg: '#D1FAE5', text: '#065F46' }
+  emise: 'Émise',
+  validee: 'Validée',
+  delivree: 'Délivrée'
 });
 
 function formatDateTime(value) {
@@ -51,12 +45,24 @@ function formatPersonName(person, prefix = '') {
   return prefix ? `${prefix} ${full}` : full;
 }
 
+function drawDivider(doc, x, y, width, color = '#D1D5DB', lineWidth = 0.75) {
+  doc
+    .save()
+    .moveTo(x, y)
+    .lineTo(x + width, y)
+    .strokeColor(color)
+    .lineWidth(lineWidth)
+    .stroke()
+    .restore();
+}
+
 function generateOrdonnancePdfBuffer(ordonnance) {
   return new Promise((resolve, reject) => {
     try {
+      const marginX = 50;
       const doc = new PDFDocument({
         size: 'A4',
-        margin: 48,
+        margins: { top: 45, bottom: 20, left: marginX, right: marginX },
         bufferPages: true,
         info: {
           Title: `Ordonnance ${ordonnance.reference || ordonnance._id || ''}`.trim(),
@@ -72,189 +78,148 @@ function generateOrdonnancePdfBuffer(ordonnance) {
       doc.on('end', () => resolve(Buffer.concat(chunks)));
 
       const pageWidth = doc.page.width;
-      const contentWidth = pageWidth - 96;
+      const contentWidth = pageWidth - marginX * 2;
       const reference = ordonnance.reference || String(ordonnance._id || 'ORD-MEDITRACK');
       const status = ordonnance.status || 'emise';
-      const statusLabel = STATUS_LABELS[status] || String(status).toUpperCase();
-      const statusStyle = STATUS_COLORS[status] || STATUS_COLORS.emise;
+      const statusLabel = STATUS_LABELS[status] || String(status);
 
-      // 1. En-tête clinique MediTrack
-      doc.rect(0, 0, pageWidth, 96).fill('#1D4ED8');
+      // 1. En-tête médical sobre (fond blanc, sans encadré)
+      let y = 45;
 
-      doc
-        .fillColor('#FFFFFF')
-        .font('Helvetica-Bold')
-        .fontSize(18)
-        .text('MEDITRACK', 48, 22);
-
-      doc
-        .font('Helvetica')
-        .fontSize(10)
-        .fillColor('#DBEAFE')
-        .text('Plateforme de Gestion Médicale — Ordonnance Numérique', 48, 44);
-
-      doc
-        .font('Helvetica-Bold')
-        .fontSize(12)
-        .fillColor('#FFFFFF')
-        .text(`Réf. : ${reference}`, 48, 66);
-
-      doc
-        .font('Helvetica')
-        .fontSize(9.5)
-        .fillColor('#E0E7FF')
-        .text(`Émise le ${formatDateTime(ordonnance.issuedAt || ordonnance.createdAt)}`, 320, 26, {
-          width: pageWidth - 368,
-          align: 'right'
-        });
-
-      // Badge statut dans l'en-tête
-      doc.roundedRect(pageWidth - 148, 52, 100, 22, 11).fill(statusStyle.bg);
-      doc
-        .fillColor(statusStyle.text)
-        .font('Helvetica-Bold')
-        .fontSize(9)
-        .text(statusLabel, pageWidth - 148, 58, {
-          width: 100,
-          align: 'center'
-        });
-
-      // 2. Cartes Médecin & Patient (2 colonnes)
-      const cardsY = 114;
-      const colWidth = (contentWidth - 14) / 2;
-
-      // Carte Médecin
-      doc.roundedRect(48, cardsY, colWidth, 90, 6).fillAndStroke('#F8FAFC', '#CBD5E1');
-      doc
-        .fillColor('#64748B')
-        .font('Helvetica-Bold')
-        .fontSize(8.5)
-        .text('MÉDECIN PRESCRIPTEUR', 60, cardsY + 12);
-
-      doc
-        .fillColor('#0F172A')
-        .font('Helvetica-Bold')
-        .fontSize(11.5)
-        .text(formatPersonName(ordonnance.doctorId, 'Dr'), 60, cardsY + 28, {
-          width: colWidth - 24
-        });
-
+      const doctorName = formatPersonName(ordonnance.doctorId, 'Dr.');
       const doctorSpecialty =
         ordonnance.doctorId && typeof ordonnance.doctorId === 'object'
-          ? ordonnance.doctorId.specialty || 'Médecine générale'
-          : '';
+          ? ordonnance.doctorId.specialite || ordonnance.doctorId.specialty || 'Médecine générale'
+          : 'Médecine générale';
       const doctorEmail =
         ordonnance.doctorId && typeof ordonnance.doctorId === 'object'
           ? ordonnance.doctorId.email || ''
           : '';
 
+      // Colonne gauche : Médecin
+      doc.fillColor('#111827').font('Helvetica-Bold').fontSize(13).text(doctorName, marginX, y, {
+        width: contentWidth * 0.55,
+        lineBreak: false
+      });
       doc
-        .fillColor('#475569')
+        .fillColor('#4B5563')
         .font('Helvetica')
         .fontSize(9.5)
-        .text(doctorSpecialty, 60, cardsY + 46, { width: colWidth - 24 });
-
+        .text(doctorSpecialty, marginX, y + 17, { width: contentWidth * 0.55, lineBreak: false });
       if (doctorEmail) {
-        doc.fontSize(8.5).text(doctorEmail, 60, cardsY + 62, { width: colWidth - 24 });
+        doc
+          .fillColor('#6B7280')
+          .fontSize(8.5)
+          .text(doctorEmail, marginX, y + 31, { width: contentWidth * 0.55, lineBreak: false });
       }
 
-      // Carte Patient
-      const rightColX = 48 + colWidth + 14;
-      doc.roundedRect(rightColX, cardsY, colWidth, 90, 6).fillAndStroke('#F8FAFC', '#CBD5E1');
+      // Colonne droite : Titre Ordonnance & Référence
       doc
-        .fillColor('#64748B')
+        .fillColor('#111827')
+        .font('Helvetica-Bold')
+        .fontSize(14)
+        .text('ORDONNANCE MÉDICALE', marginX + contentWidth * 0.45, y, {
+          width: contentWidth * 0.55,
+          align: 'right',
+          lineBreak: false
+        });
+      doc
+        .fillColor('#374151')
+        .font('Helvetica')
+        .fontSize(9)
+        .text(`Réf. : ${reference}`, marginX + contentWidth * 0.45, y + 18, {
+          width: contentWidth * 0.55,
+          align: 'right',
+          lineBreak: false
+        });
+      doc
+        .fillColor('#6B7280')
+        .fontSize(8.5)
+        .text(
+          `Date : ${formatDateTime(ordonnance.issuedAt || ordonnance.createdAt)}  ·  Statut : ${statusLabel}`,
+          marginX + contentWidth * 0.35,
+          y + 32,
+          {
+            width: contentWidth * 0.65,
+            align: 'right',
+            lineBreak: false
+          }
+        );
+
+      y += 54;
+      drawDivider(doc, marginX, y, contentWidth, '#111827', 1);
+      y += 16;
+
+      // 2. Informations Patient (sobre, sans encadré)
+      const patientName = formatPersonName(ordonnance.patientId);
+      const patientMeta = [];
+      if (ordonnance.patientId && typeof ordonnance.patientId === 'object') {
+        if (ordonnance.patientId.cin) patientMeta.push(`CIN : ${ordonnance.patientId.cin}`);
+        if (ordonnance.patientId.dateOfBirth) {
+          patientMeta.push(`Né(e) le : ${formatDateOnly(ordonnance.patientId.dateOfBirth)}`);
+        }
+        if (ordonnance.patientId.phone) patientMeta.push(`Tél. : ${ordonnance.patientId.phone}`);
+      }
+
+      doc
+        .fillColor('#6B7280')
         .font('Helvetica-Bold')
         .fontSize(8.5)
-        .text('PATIENT', rightColX + 12, cardsY + 12);
-
+        .text('PATIENT', marginX, y, { lineBreak: false });
+      y += 13;
       doc
-        .fillColor('#0F172A')
+        .fillColor('#111827')
         .font('Helvetica-Bold')
-        .fontSize(11.5)
-        .text(formatPersonName(ordonnance.patientId), rightColX + 12, cardsY + 28, {
-          width: colWidth - 24
-        });
+        .fontSize(11)
+        .text(patientName, marginX, y, { width: contentWidth, lineBreak: false });
+      y += 15;
 
-      const patientCin =
-        ordonnance.patientId && typeof ordonnance.patientId === 'object' && ordonnance.patientId.cin
-          ? `CIN : ${ordonnance.patientId.cin}`
-          : '';
-      const patientDob =
-        ordonnance.patientId &&
-        typeof ordonnance.patientId === 'object' &&
-        ordonnance.patientId.dateOfBirth
-          ? `Né(e) le : ${formatDateOnly(ordonnance.patientId.dateOfBirth)}`
-          : '';
-      const patientPhone =
-        ordonnance.patientId &&
-        typeof ordonnance.patientId === 'object' &&
-        ordonnance.patientId.phone
-          ? `Tél. : ${ordonnance.patientId.phone}`
-          : '';
-
-      doc.fillColor('#475569').font('Helvetica').fontSize(9);
-      let patientInfoY = cardsY + 46;
-      if (patientCin) {
-        doc.text(patientCin, rightColX + 12, patientInfoY, { width: colWidth - 24 });
-        patientInfoY += 14;
-      }
-      if (patientDob) {
-        doc.text(patientDob, rightColX + 12, patientInfoY, { width: colWidth - 24 });
-        patientInfoY += 14;
-      } else if (patientPhone) {
-        doc.text(patientPhone, rightColX + 12, patientInfoY, { width: colWidth - 24 });
+      if (patientMeta.length > 0) {
+        doc
+          .fillColor('#4B5563')
+          .font('Helvetica')
+          .fontSize(9)
+          .text(patientMeta.join('   ·   '), marginX, y, { width: contentWidth, lineBreak: false });
+        y += 15;
       }
 
-      // 3. Consultation associée (si populée)
-      let currentY = cardsY + 106;
       if (ordonnance.consultationId && typeof ordonnance.consultationId === 'object') {
         const diagnosis = ordonnance.consultationId.diagnosis || 'Consultation médicale';
-        const consultDate = ordonnance.consultationId.consultationDate
-          ? formatDateTime(ordonnance.consultationId.consultationDate)
-          : '';
-
-        doc.roundedRect(48, currentY, contentWidth, 34, 5).fill('#EFF6FF');
         doc
-          .fillColor('#1E3A8A')
-          .font('Helvetica-Bold')
-          .fontSize(9.5)
-          .text(`Consultation : ${diagnosis}`, 60, currentY + 11, {
-            width: contentWidth - 160
-          });
-        if (consultDate) {
-          doc
-            .fillColor('#3B82F6')
-            .font('Helvetica')
-            .fontSize(8.5)
-            .text(consultDate, pageWidth - 190, currentY + 12, {
-              width: 130,
-              align: 'right'
-            });
-        }
-        currentY += 48;
+          .fillColor('#374151')
+          .font('Helvetica')
+          .fontSize(9)
+          .text(`Motif / Diagnostic : ${diagnosis}`, marginX, y, { width: contentWidth });
+        y = doc.y + 6;
       }
 
-      // 4. Section Prescription — Tableau des médicaments
+      y += 6;
+      drawDivider(doc, marginX, y, contentWidth, '#E5E7EB', 0.75);
+      y += 18;
+
+      // 3. Prescription — Liste minimaliste sur fond blanc
       const items = Array.isArray(ordonnance.items) ? ordonnance.items : [];
       doc
-        .fillColor('#0F172A')
+        .fillColor('#111827')
         .font('Helvetica-Bold')
-        .fontSize(12)
-        .text(`PRESCRIPTION (${items.length} médicament${items.length > 1 ? 's' : ''})`, 48, currentY);
-      currentY += 22;
+        .fontSize(11)
+        .text(`PRESCRIPTION (${items.length} médicament${items.length > 1 ? 's' : ''})`, marginX, y, {
+          lineBreak: false
+        });
+      y += 20;
 
-      const drawTableHeader = (y) => {
-        doc.rect(48, y, contentWidth, 24).fill('#1E293B');
-        doc.fillColor('#FFFFFF').font('Helvetica-Bold').fontSize(9);
-        doc.text('#', 54, y + 7, { width: 22 });
-        doc.text('Médicament', 78, y + 7, { width: 175 });
-        doc.text('Posologie & Fréquence', 258, y + 7, { width: 150 });
-        doc.text('Durée', 412, y + 7, { width: 80 });
-        doc.text('Qté', 496, y + 7, { width: 44, align: 'right' });
-        return y + 24;
+      const drawTableHeader = (startY) => {
+        doc.fillColor('#4B5563').font('Helvetica-Bold').fontSize(8.5);
+        doc.text('#', marginX, startY, { width: 20, lineBreak: false });
+        doc.text('Médicament', marginX + 22, startY, { width: 175, lineBreak: false });
+        doc.text('Posologie & Fréquence', marginX + 202, startY, { width: 165, lineBreak: false });
+        doc.text('Durée', marginX + 372, startY, { width: 75, lineBreak: false });
+        doc.text('Qté', marginX + 450, startY, { width: 45, align: 'right', lineBreak: false });
+        drawDivider(doc, marginX, startY + 14, contentWidth, '#9CA3AF', 0.8);
+        return startY + 22;
       };
 
-      currentY = drawTableHeader(currentY);
+      y = drawTableHeader(y);
 
       items.forEach((item, index) => {
         const medName = item.medicationName || 'Médicament';
@@ -262,136 +227,119 @@ function generateOrdonnancePdfBuffer(ordonnance) {
           ? `${item.dosage || '—'} · ${item.frequency}`
           : item.dosage || '—';
         const duration = item.duration || '—';
-        const quantity = item.quantity !== undefined && item.quantity !== null ? String(item.quantity) : '1';
+        const quantity =
+          item.quantity !== undefined && item.quantity !== null ? String(item.quantity) : '1';
         const instructions = item.instructions ? `Instructions : ${item.instructions}` : '';
 
-        const rowHeight = instructions ? 44 : 30;
-        if (currentY + rowHeight > doc.page.height - 110) {
+        const rowHeight = instructions ? 36 : 24;
+        if (y + rowHeight > doc.page.height - 110) {
           doc.addPage();
-          currentY = drawTableHeader(48);
+          y = drawTableHeader(45);
         }
 
-        const bgColor = index % 2 === 0 ? '#FFFFFF' : '#F8FAFC';
-        doc.rect(48, currentY, contentWidth, rowHeight).fill(bgColor);
-        doc
-          .moveTo(48, currentY + rowHeight)
-          .lineTo(48 + contentWidth, currentY + rowHeight)
-          .strokeColor('#E2E8F0')
-          .lineWidth(0.6)
-          .stroke();
+        doc.fillColor('#6B7280').font('Helvetica').fontSize(9);
+        doc.text(`${index + 1}.`, marginX, y, { width: 20, lineBreak: false });
 
-        doc.fillColor('#64748B').font('Helvetica-Bold').fontSize(9);
-        doc.text(String(index + 1), 54, currentY + 8, { width: 22 });
+        doc.fillColor('#111827').font('Helvetica-Bold').fontSize(9.5);
+        doc.text(medName, marginX + 22, y, { width: 175, ellipsis: true, lineBreak: false });
 
-        doc.fillColor('#0F172A').font('Helvetica-Bold').fontSize(9.5);
-        doc.text(medName, 78, currentY + 8, { width: 175 });
+        doc.fillColor('#374151').font('Helvetica').fontSize(9);
+        doc.text(posologyLine, marginX + 202, y, { width: 165, ellipsis: true, lineBreak: false });
+        doc.text(duration, marginX + 372, y, { width: 75, ellipsis: true, lineBreak: false });
 
-        doc.fillColor('#334155').font('Helvetica').fontSize(9);
-        doc.text(posologyLine, 258, currentY + 8, { width: 150 });
-        doc.text(duration, 412, currentY + 8, { width: 80 });
-
-        doc.fillColor('#1D4ED8').font('Helvetica-Bold').fontSize(9.5);
-        doc.text(quantity, 496, currentY + 8, { width: 44, align: 'right' });
+        doc.fillColor('#111827').font('Helvetica-Bold').fontSize(9.5);
+        doc.text(quantity, marginX + 450, y, { width: 45, align: 'right', lineBreak: false });
 
         if (instructions) {
-          doc.fillColor('#475569').font('Helvetica-Oblique').fontSize(8.5);
-          doc.text(instructions, 78, currentY + 25, { width: contentWidth - 40 });
+          doc
+            .fillColor('#6B7280')
+            .font('Helvetica-Oblique')
+            .fontSize(8.5)
+            .text(instructions, marginX + 22, y + 14, { width: contentWidth - 22, lineBreak: false });
         }
 
-        currentY += rowHeight;
+        drawDivider(doc, marginX, y + rowHeight - 4, contentWidth, '#F3F4F6', 0.5);
+        y += rowHeight;
       });
 
-      // 5. Notes & Recommandations
+      // 4. Notes & Recommandations (sans encadré)
       if (ordonnance.notes && String(ordonnance.notes).trim()) {
-        currentY += 16;
-        if (currentY + 64 > doc.page.height - 100) {
+        y += 14;
+        if (y + 48 > doc.page.height - 100) {
           doc.addPage();
-          currentY = 48;
+          y = 45;
         }
-        doc.roundedRect(48, currentY, contentWidth, 54, 6).fillAndStroke('#F0F9FF', '#BAE6FD');
         doc
-          .fillColor('#0369A1')
+          .fillColor('#111827')
           .font('Helvetica-Bold')
           .fontSize(9)
-          .text('NOTES & RECOMMANDATIONS', 60, currentY + 10);
+          .text('Notes & Recommandations :', marginX, y, { lineBreak: false });
+        y += 14;
         doc
-          .fillColor('#1E293B')
+          .fillColor('#374151')
           .font('Helvetica')
           .fontSize(9)
-          .text(String(ordonnance.notes).trim(), 60, currentY + 24, {
-            width: contentWidth - 24
-          });
-        currentY += 66;
+          .text(String(ordonnance.notes).trim(), marginX, y, { width: contentWidth });
+        y = doc.y + 8;
       }
 
-      // 6. Signature & Traçabilité Pharmacie
-      currentY += 18;
-      if (currentY + 75 > doc.page.height - 70) {
+      // 5. Signature & Traçabilité Pharmacie
+      y += 22;
+      if (y + 65 > doc.page.height - 65) {
         doc.addPage();
-        currentY = 48;
+        y = 45;
       }
 
-      doc
-        .moveTo(48, currentY)
-        .lineTo(48 + contentWidth, currentY)
-        .strokeColor('#CBD5E1')
-        .lineWidth(0.8)
-        .stroke();
+      drawDivider(doc, marginX, y, contentWidth, '#E5E7EB', 0.75);
+      y += 14;
 
-      currentY += 12;
       doc
-        .fillColor('#334155')
+        .fillColor('#111827')
         .font('Helvetica-Bold')
         .fontSize(9.5)
-        .text(`Signé numériquement par ${formatPersonName(ordonnance.doctorId, 'Dr')}`, 48, currentY);
+        .text(`Signature : ${doctorName}`, marginX, y, { lineBreak: false });
 
       doc
-        .fillColor('#64748B')
+        .fillColor('#6B7280')
         .font('Helvetica')
         .fontSize(8.5)
-        .text(`Date d'émission : ${formatDateTime(ordonnance.issuedAt || ordonnance.createdAt)}`, 48, currentY + 15);
+        .text(`Émise le ${formatDateTime(ordonnance.issuedAt || ordonnance.createdAt)}`, marginX, y + 15, {
+          lineBreak: false
+        });
 
+      let traceOffset = 28;
       if (ordonnance.validatedAt) {
-        doc.text(
-          `Validée en pharmacie le ${formatDateTime(ordonnance.validatedAt)}`,
-          48,
-          currentY + 28
-        );
+        doc.text(`Validée en pharmacie le ${formatDateTime(ordonnance.validatedAt)}`, marginX, y + traceOffset, {
+          lineBreak: false
+        });
+        traceOffset += 13;
       }
       if (ordonnance.deliveredAt) {
-        doc.text(
-          `Délivrée en pharmacie le ${formatDateTime(ordonnance.deliveredAt)}`,
-          48,
-          currentY + 41
-        );
+        doc.text(`Délivrée en pharmacie le ${formatDateTime(ordonnance.deliveredAt)}`, marginX, y + traceOffset, {
+          lineBreak: false
+        });
       }
 
-      // 7. Pied de page sur chaque page
+      // 6. Pied de page discret (strictement au-dessus de la marge basse -> 0 page blanche)
       const range = doc.bufferedPageRange();
       for (let i = range.start; i < range.start + range.count; i += 1) {
         doc.switchToPage(i);
-        const footerY = doc.page.height - 40;
-        doc
-          .moveTo(48, footerY - 8)
-          .lineTo(pageWidth - 48, footerY - 8)
-          .strokeColor('#E2E8F0')
-          .lineWidth(0.5)
-          .stroke();
+        const footerY = doc.page.height - 35;
+        drawDivider(doc, marginX, footerY - 8, contentWidth, '#E5E7EB', 0.5);
 
         doc
-          .fillColor('#94A3B8')
+          .fillColor('#9CA3AF')
           .font('Helvetica')
           .fontSize(8)
-          .text(
-            `MediTrack — Ordonnance numérique sécurisée · Réf. ${reference}`,
-            48,
-            footerY,
-            { width: contentWidth - 80 }
-          );
+          .text(`MediTrack — Ordonnance médicale · Réf. ${reference}`, marginX, footerY, {
+            width: contentWidth - 70,
+            lineBreak: false
+          });
 
-        doc.text(`Page ${i + 1} / ${range.count}`, pageWidth - 128, footerY, {
-          width: 80,
-          align: 'right'
+        doc.text(`Page ${i + 1} / ${range.count}`, pageWidth - marginX - 70, footerY, {
+          width: 70,
+          align: 'right',
+          lineBreak: false
         });
       }
 

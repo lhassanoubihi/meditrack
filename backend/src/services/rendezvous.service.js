@@ -128,6 +128,11 @@ function getTodayDateString() {
   return `${y}-${m}-${d}`;
 }
 
+function getCurrentTimeMinutes() {
+  const now = new Date();
+  return now.getHours() * 60 + now.getMinutes();
+}
+
 function normalizeDayOfWeek(rawDay) {
   if (typeof rawDay === 'number' && Number.isInteger(rawDay) && rawDay >= 0 && rawDay <= 6) {
     return rawDay;
@@ -255,7 +260,10 @@ async function getAvailableSlots({ doctorId, date }) {
   }
 
   const dayOfWeek = getDayOfWeek(normalizedDate);
-  const isPastDate = normalizedDate < getTodayDateString();
+  const todayStr = getTodayDateString();
+  const isPastDate = normalizedDate < todayStr;
+  const isToday = normalizedDate === todayStr;
+  const nowMinutes = getCurrentTimeMinutes();
   const { source, windows } = await resolveDoctorScheduleWindows(doctor._id, dayOfWeek);
   const candidateSlots = generateSlotsFromWindows(windows);
 
@@ -273,7 +281,10 @@ async function getAvailableSlots({ doctorId, date }) {
     startTime: slot.startTime,
     endTime: slot.endTime,
     durationMinutes: slot.durationMinutes,
-    available: !isPastDate && !bookedStartTimes.has(slot.startTime)
+    available:
+      !isPastDate &&
+      !(isToday && timeToMinutes(slot.startTime) <= nowMinutes) &&
+      !bookedStartTimes.has(slot.startTime)
   }));
 
   return {
@@ -332,6 +343,12 @@ async function createRendezVous(payload, actor) {
     details.push('Date obligatoire au format YYYY-MM-DD');
   } else if (date < getTodayDateString()) {
     details.push('Impossible de réserver un rendez-vous sur une date passée');
+  } else if (
+    date === getTodayDateString() &&
+    TIME_REGEX.test(startTime) &&
+    timeToMinutes(startTime) <= getCurrentTimeMinutes()
+  ) {
+    details.push('Impossible de réserver un créneau horaire déjà passé pour aujourd\'hui');
   }
   if (!TIME_REGEX.test(startTime)) {
     details.push('Créneau horaire (startTime) obligatoire au format HH:mm');
