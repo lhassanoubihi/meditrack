@@ -10,6 +10,7 @@ const smsRoutes = require('./sms.routes');
 const medicamentRoutes = require('./medicament.routes');
 const consultationRoutes = require('./consultation.routes');
 const ordonnanceRoutes = require('./ordonnance.routes');
+const statsRoutes = require('./stats.routes');
 
 const router = express.Router();
 
@@ -24,5 +25,6 @@ router.use('/sms', smsRoutes);
 router.use('/medicaments', medicamentRoutes);
 router.use('/consultations', consultationRoutes);
 router.use('/ordonnances', ordonnanceRoutes);
+router.use('/stats', statsRoutes);
 
 module.exports = router;
