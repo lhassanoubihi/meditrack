@@ -56,6 +56,11 @@ function drawDivider(doc, x, y, width, color = '#D1D5DB', lineWidth = 0.75) {
     .restore();
 }
 
+/**
+ * Génère le PDF A4 sobre d'une ordonnance médicale sur 1 page (sauf liste très longue) via PDFKit.
+ * @param {object} ordonnance - Ordonnance populée (médecin, patient, consultation, lignes).
+ * @returns {Promise<Buffer>} Buffer binaire du document PDF généré.
+ */
 function generateOrdonnancePdfBuffer(ordonnance) {
   return new Promise((resolve, reject) => {
     try {

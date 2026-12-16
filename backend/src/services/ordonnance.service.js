@@ -411,6 +411,14 @@ const ALLOWED_ORDONNANCE_TRANSITIONS = Object.freeze({
   delivree: []
 });
 
+/**
+ * Met à jour le statut d'une ordonnance selon le workflow (`emise` -> `validee` -> `delivree`).
+ * Déclenche la décrémentation atomique du stock lors du passage à `delivree`.
+ * @param {string} id - Identifiant ObjectId de l'ordonnance.
+ * @param {object} params - Statut cible et note optionnelle.
+ * @param {object} actor - Pharmacien/administrateur authentifié.
+ * @returns {Promise<object>} Ordonnance mise à jour (avec `stockAlerts` lors de la délivrance).
+ */
 async function updateOrdonnanceStatus(id, { status, note = '' } = {}, actor) {
   if (!id || !mongoose.Types.ObjectId.isValid(String(id))) {
     throw new AppError('Identifiant ordonnance invalide', 400);
@@ -473,6 +481,13 @@ async function updateOrdonnanceStatus(id, { status, note = '' } = {}, actor) {
   return result;
 }
 
+/**
+ * Décrémente atomiquement le stock de chaque médicament prescrit.
+ * Effectue un rollback complet si un des articles présente un stock insuffisant (409 Conflict).
+ * @param {object} ordonnance - Document Mongoose de l'ordonnance.
+ * @param {string} actorId - Identifiant de l'utilisateur effectuant la délivrance.
+ * @returns {Promise<Array>} Liste des médicaments ayant atteint ou franchi leur seuil minimum.
+ */
 async function decrementStockForOrdonnance(ordonnance, actorId) {
   const decremented = [];
   const stockAlerts = [];

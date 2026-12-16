@@ -5,6 +5,10 @@ import { catchError, throwError } from 'rxjs';
 
 import { AuthService } from '../services/auth.service';
 
+/**
+ * Intercepteur HTTP fonctionnel : injecte le jeton JWT Bearer dans les requêtes sortantes
+ * et redirige vers `/login` en cas de réponse `401 Unauthorized` hors endpoints d'authentification.
+ */
 export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   const router = inject(Router);

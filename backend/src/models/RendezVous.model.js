@@ -118,8 +118,8 @@ const rendezVousSchema = new mongoose.Schema(
 
 const UNIQUE_ACTIVE_SLOT_INDEX_NAME = 'uniq_active_doctor_date_slot';
 
-// Contrainte d'unicité partielle (US-21 / MED-28) : empêche toute double réservation active
-// sur le triplet (doctorId, date, startTime) tout en autorisant la re-réservation après refus/annulation.
+// Index unique partiel : empêche toute double réservation active sur (doctorId, date, startTime)
+// tout en autorisant la réutilisation du créneau après refus ou annulation.
 rendezVousSchema.index(
   { doctorId: 1, date: 1, startTime: 1 },
   {

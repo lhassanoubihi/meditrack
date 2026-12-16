@@ -71,8 +71,14 @@ function defaultTwilioTransport({ accountSid, authToken, from, to, body }) {
 }
 
 /**
- * Envoie un SMS via Twilio (mode test simulé ou mode live).
- * Ne lève JAMAIS d'exception : un échec SMS ne bloque jamais l'application (US-20-T2).
+ * Envoie un SMS via Twilio (mode `test` simulé ou mode `twilio` réel).
+ * Ne lève jamais d'exception afin qu'un échec réseau SMS ne bloque pas le flux métier.
+ * @param {object} params
+ * @param {string} params.to - Numéro destinataire (format local marocain ou E.164).
+ * @param {string} params.body - Contenu du message.
+ * @param {string} [params.mode] - Surcharge du mode (`test` | `twilio`).
+ * @param {Function} [params.transport] - Transport HTTP injectable pour les tests.
+ * @returns {Promise<object>} Résultat de l'envoi (`sent`, `mode`, `sid`, `to`).
  */
 async function sendSms({ to, body, mode, transport } = {}) {
   const effectiveMode = (mode || env.smsMode || 'test').toLowerCase();
