@@ -2,6 +2,10 @@ const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 const { AppError } = require('./errorHandler.middleware');
 
+/**
+ * Vérifie le jeton Bearer JWT dans l'en-tête Authorization et injecte `req.user`.
+ * Rejette les jetons temporaires `2fa_pending` tant que le défi TOTP n'est pas validé.
+ */
 function authenticate(req, res, next) {
   const authHeader = req.headers.authorization;
 
@@ -34,6 +38,11 @@ function authenticate(req, res, next) {
   }
 }
 
+/**
+ * Middleware RBAC : restreint l'accès aux rôles explicitement autorisés.
+ * @param {...(string|string[])} allowedRoles - Rôles autorisés (`admin`, `medecin`, `infirmier`, `pharmacien`, `patient`).
+ * @returns {Function} Middleware Express.
+ */
 function authorize(...allowedRoles) {
   const normalizedRoles = allowedRoles
     .flat()

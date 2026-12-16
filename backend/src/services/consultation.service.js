@@ -618,7 +618,7 @@ async function listPatientConsultations(patientId, query = {}, actor) {
   const [docs, total] = await Promise.all([findQuery, Consultation.countDocuments(filter)]);
   const consultations = (docs || []).map(sanitizeConsultation);
 
-  // Interopérabilité dynamique avec Ordonnance (US-23) si le modèle est enregistré
+  // Jointure optionnelle avec les ordonnances associées si le modèle est enregistré
   const OrdonnanceModel = mongoose.models.Ordonnance;
   const canQueryOrdonnance =
     OrdonnanceModel &&

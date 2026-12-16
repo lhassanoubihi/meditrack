@@ -14,8 +14,8 @@ const {
 
 const DEFAULT_SLOT_DURATION = 30;
 
-// Verrou atomique en mémoire par triplet (doctorId:date:startTime) en complément
-// de l'index unique partiel MongoDB (US-21 / MED-28).
+// Verrou en mémoire par créneau (doctorId:date:startTime) en complément
+// de l'index unique partiel MongoDB pour prévenir les accès concurrents.
 const inFlightSlotLocks = new Set();
 
 function buildSlotLockKey(doctorId, date, startTime) {
@@ -48,7 +48,7 @@ function isDuplicateSlotMongoError(err) {
   return hasSlotFields || msg.includes(UNIQUE_ACTIVE_SLOT_INDEX_NAME);
 }
 
-// Horaires cliniques par défaut si le médecin n'a pas encore configuré de Disponibilite (US-15)
+// Horaires cliniques par défaut si le médecin n'a pas encore configuré ses disponibilités.
 const DEFAULT_WEEKLY_WINDOWS = Object.freeze({
   0: [], // Dimanche fermé par défaut
   1: [
@@ -182,7 +182,7 @@ function generateSlotsFromWindows(windows) {
 }
 
 async function resolveDoctorScheduleWindows(doctorId, dayOfWeek) {
-  // Interopérabilité dynamique avec le modèle Disponibilite (US-15)
+  // Résolution dynamique du modèle Disponibilite s'il est enregistré dans Mongoose
   const DisponibiliteModel = mongoose.models.Disponibilite;
   const canQueryDisponibilite =
     DisponibiliteModel &&
@@ -245,6 +245,14 @@ async function listDoctors() {
   return (docs || []).map(sanitizeDoctor);
 }
 
+/**
+ * Calcule les créneaux disponibles d'un médecin pour une date donnée (YYYY-MM-DD).
+ * Exclut les dates passées, les créneaux déjà écoulés du jour même et les créneaux réservés.
+ * @param {object} params
+ * @param {string} params.doctorId - Identifiant ObjectId du médecin.
+ * @param {string} params.date - Date cible au format YYYY-MM-DD.
+ * @returns {Promise<object>} Créneaux calculés et métadonnées du médecin.
+ */
 async function getAvailableSlots({ doctorId, date }) {
   if (!doctorId || !mongoose.Types.ObjectId.isValid(String(doctorId))) {
     throw new AppError('Identifiant médecin invalide', 400);
@@ -329,6 +337,13 @@ async function resolvePatientForBooking(payload, actor) {
   return patient;
 }
 
+/**
+ * Crée un rendez-vous après validation temps réel, vérification des disponibilités
+ * et verrouillage contre les réservations concurrentes.
+ * @param {object} payload - Données de réservation (`doctorId`, `date`, `startTime`, `reason`, `patientId`).
+ * @param {object} actor - Utilisateur authentifié effectuant la demande.
+ * @returns {Promise<object>} Rendez-vous créé enrichi des informations médecin/patient.
+ */
 async function createRendezVous(payload, actor) {
   const details = [];
   const doctorId = payload?.doctorId;
@@ -643,7 +658,7 @@ async function updateRendezVousStatus(id, { status, note = '' } = {}, actor) {
 
   await rdv.save();
 
-  // US-19-T2 : Envoi automatique et non bloquant de l'email de confirmation
+  // Envoi non bloquant de l'e-mail de confirmation lors de la validation du rendez-vous
   if (nextStatus === 'confirme') {
     await emailService.sendAppointmentConfirmationEmail(rdv).catch(() => null);
   }

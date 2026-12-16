@@ -4,6 +4,10 @@ import { CanActivateFn, Router } from '@angular/router';
 import { UserRole } from '../models/auth.model';
 import { AuthService } from '../services/auth.service';
 
+/**
+ * Retourne la route d'accueil par défaut associée à un rôle utilisateur.
+ * @param role Rôle authentifié.
+ */
 export function getDefaultRouteForRole(role?: UserRole | null): string {
   switch (role) {
     case 'admin':
@@ -21,6 +25,10 @@ export function getDefaultRouteForRole(role?: UserRole | null): string {
   }
 }
 
+/**
+ * Guard fonctionnel RBAC : vérifie l'authentification et la correspondance
+ * avec `route.data['roles']`, sinon redirige vers `/login` ou `/forbidden`.
+ */
 export const roleGuard: CanActivateFn = (route) => {
   const authService = inject(AuthService);
   const router = inject(Router);

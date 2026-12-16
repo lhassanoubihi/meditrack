@@ -1,83 +1,93 @@
-# MediTrack — Plateforme de Gestion Médicale en Ligne
+# MediTrack
 
 [![MediTrack CI](https://github.com/lhassanoubihi/meditrack/actions/workflows/ci.yml/badge.svg)](https://github.com/lhassanoubihi/meditrack/actions/workflows/ci.yml)
 
-> **Projet 2 — Systèmes d'Information (Méthode Agile SCRUM sous Jira)**  
-> **Établissement :** École Nationale Supérieure d'Arts et Métiers (ENSAM Meknès)  
-> **Filière :** Ingénierie des Logiciels et des Systèmes d'Information — ILSI-4A  
-> **Année Universitaire :** 2026 / 2027  
-> **Encadrant :** Pr. S. Amri  
-> **Équipe :** Rida Dandane (Full-Stack) · Lhassan Oubihi (Full-Stack)
+Plateforme web full-stack de gestion médicale (**MEAN Stack : MongoDB, Express.js, Angular 17, Node.js**) conçue dans le cadre du module Génie Logiciel & Systèmes d'Information à l'**ENSAM Meknès** (Filière ILSI-4A, 2026/2027, encadrée par **Pr. S. Amri**).
+
+**Équipe :** [Lhassan Oubihi](https://github.com/lhassanoubihi) · [Rida Dandane](https://github.com/DandaneRida)
 
 ---
 
-## 1. Contexte & Objectifs
+## Sommaire
 
-Les établissements de santé font face à une gestion complexe des dossiers patients, des rendez-vous et des ordonnances. **MediTrack** est une plateforme web de gestion médicale permettant aux **médecins, infirmiers, pharmaciens, administrateurs et patients** d'interagir dans un environnement sécurisé et centralisé.
-
-### Fonctionnalités clés
-- **Authentification & Sécurité RGPD** : JWT, `bcryptjs`, Double Authentification **2FA TOTP** (Google Authenticator), RBAC 5 rôles, chiffrement **AES-256-GCM** des données sensibles et journal d'**AuditLog**.
-- **Dossier Patient** : CRUD complet, recherche/pagination, archivage logique, consultation par rôle et timeline d'historique médical.
-- **Rendez-vous & Notifications** : disponibilités médecins, calendrier **FullCalendar**, anti double-réservation (`409 Conflict` + index unique partiel MongoDB), rappels automatiques Email (`node-cron` + Nodemailer) et SMS (Twilio).
-- **Consultations, Ordonnances PDF & Pharmacie** : comptes-rendus cliniques, ordonnances numériques exportables en **PDF (`PDFKit`)**, validation/délivrance pharmacien (`émise → validée → délivrée`), décrémentation atomique du stock avec rollback (`409`) et alertes visuelles de seuil minimum.
-- **Statistiques & Tableaux de bord** : KPIs médecin en temps réel et graphiques **Chart.js** par spécialité/période (pipelines d'agrégation MongoDB).
+1. [Vue d'ensemble & Fonctionnalités](#1-vue-densemble--fonctionnalités)
+2. [Architecture Technique](#2-architecture-technique)
+3. [Démarrage Rapide](#3-démarrage-rapide)
+4. [Configuration (`.env`)](#4-configuration-env)
+5. [Comptes de Démonstration](#5-comptes-de-démonstration)
+6. [Surface API REST](#6-surface-api-rest)
+7. [Tests Automatisés & Qualité](#7-tests-automatisés--qualité)
+8. [Structure du Projet & Documentation](#8-structure-du-projet--documentation)
 
 ---
 
-## 2. Architecture Technique (MEAN Stack + Docker + CI/CD)
+## 1. Vue d'ensemble & Fonctionnalités
+
+MediTrack centralise le parcours médical autour de cinq profils utilisateurs (**Administrateur, Médecin, Infirmier, Pharmacien et Patient**) avec contrôle d'accès par rôle (RBAC) côté client et serveur :
+
+- **Authentification & Sécurité RGPD**
+  - Hachage `bcryptjs`, jetons JWT, double authentification **2FA TOTP** (`speakeasy` + QR Code Google Authenticator) avec rejet des jetons temporaires `2fa_pending`.
+  - Chiffrement applicatif **AES-256-GCM** des données médicales sensibles (`cin`, téléphone, allergies, antécédents) et journalisation immuable des accès dans `AuditLog`.
+- **Dossiers Patients**
+  - CRUD complet, recherche multi-critères avec empreinte `cinHash`, pagination, archivage logique et timeline chronologique des consultations.
+- **Rendez-vous & Notifications**
+  - Gestion des disponibilités hebdomadaires, vue calendrier interactive **FullCalendar**, rejet temps réel des dates/créneaux passés (`400`), verrou anti double-réservation par index unique partiel MongoDB (`409 Conflict`).
+  - Rappels automatiques J-1 par e-mail (`node-cron` + Nodemailer) et SMS (Twilio avec mode `test` intégré).
+- **Consultations, Ordonnances PDF & Pharmacie**
+  - Saisie clinique (symptômes, diagnostic, constantes vitales), prescription dynamique multi-lignes (`FormArray`), export **PDF (`PDFKit`)** sobre sur 1 page.
+  - Workflow pharmacien (`emise -> validee -> delivree`), décrémentation atomique du stock avec rollback (`409`) et alertes de seuil minimum.
+- **Tableaux de Bord & Statistiques**
+  - KPIs médecin temps réel et graphiques **Chart.js** par spécialité/période alimentés par des pipelines d'agrégation MongoDB.
+
+---
+
+## 2. Architecture Technique
 
 | Couche | Technologies |
 | :--- | :--- |
-| **Frontend** | Angular 17 (Standalone Components, TypeScript, RxJS, Angular Material, FullCalendar, Chart.js) |
-| **Backend** | Node.js 20 + Express.js 4 (REST API en couches : `routes / controllers / services / models`) |
-| **Base de données** | MongoDB 7 (Mongoose 8 ODM) |
-| **Sécurité** | JWT, `bcryptjs`, 2FA TOTP (`speakeasy` + `qrcode`), AES-256-GCM, `helmet`, `AuditLog` |
-| **Notifications** | Nodemailer + `node-cron` (rappels J-1) + Twilio SMS (mode `test` par défaut) |
-| **Génération PDF** | `pdfkit` (`GET /api/ordonnances/:id/pdf`) |
-| **Tests & Qualité** | Jest + Supertest (couverture backend ≥ 60 %), Jest Angular (`jest-preset-angular`), Cypress E2E, GitHub Actions CI |
-| **Conteneurisation** | Docker + Docker Compose (`mongo`, `backend`, `frontend` Nginx multi-stage) |
-| **Gestion de projet** | Jira Software — Board Scrum : https://lhassanoubihi.atlassian.net/jira/software/projects/MED/boards/68 (Clé `MED`, 5 Sprints, 34 Stories, 103 Sous-tâches) |
+| **Frontend** | Angular 17 (Standalone Components, Lazy Loading, RxJS, Angular Material, FullCalendar 6, Chart.js) |
+| **Backend** | Node.js 20, Express 4 (architecture en couches : `routes -> controllers -> services -> models`) |
+| **Base de données** | MongoDB 7, Mongoose 8 (8 collections, index uniques partiels, hooks `pre('save')`) |
+| **Sécurité** | JWT, `bcryptjs`, `speakeasy` / `qrcode` (2FA), AES-256-GCM, `helmet`, `cors`, `AuditLog` |
+| **Services annexes** | `pdfkit` (PDF), `nodemailer` + `node-cron` (e-mails J-1), API Twilio (SMS) |
+| **Tests & CI/CD** | Jest + Supertest (seuil >= 60 %), `jest-preset-angular`, Cypress E2E, GitHub Actions |
+| **Conteneurisation** | Docker & Docker Compose (`mongo`, `backend`, `frontend` Nginx multi-stage) |
 
 ---
 
-## 3. Installation & Démarrage
+## 3. Démarrage Rapide
 
-### Option A — Démarrage Rapide avec Docker (Recommandé)
+### Option A — Docker Compose (recommandé)
 
 ```bash
 git clone https://github.com/lhassanoubihi/meditrack.git
 cd meditrack
 cp .env.example .env
 docker compose up --build -d
-```
-
-Initialiser la base de données avec les comptes et données de démonstration :
-```bash
 docker compose exec backend npm run seed
 ```
 
-Services exposés :
-- **Frontend Angular (Nginx) :** `http://localhost:4200`
-- **API Backend Express :** `http://localhost:5000/api/health`
+- **Frontend Angular :** http://localhost:4200
+- **API Backend (healthcheck) :** http://localhost:5000/api/health
 - **MongoDB :** `mongodb://localhost:27017/meditrack`
 
-Pour arrêter les conteneurs :
+Arrêt des services :
 ```bash
 docker compose down
 ```
 
-### Option B — Développement Local (sans Docker)
+### Option B — Développement local
 
-Prérequis : **Node.js 20+**, **npm**, **MongoDB 7** actif en local (`mongodb://localhost:27017/meditrack`).
+Prérequis : **Node.js 20+**, **npm** et **MongoDB 7** actif en local.
 
 ```bash
-# 1. Configurer les variables d'environnement
+# 1. Variables d'environnement
 cp .env.example backend/.env
 
 # 2. Backend (port 5000)
 cd backend
 npm install
-npm run seed        # Peupler les comptes et données de démo
+npm run seed
 npm run dev
 
 # 3. Frontend Angular (port 4200, dans un second terminal)
@@ -88,93 +98,105 @@ npm start
 
 ---
 
-## 4. Variables d'Environnement (`.env.example`)
+## 4. Configuration (`.env`)
 
 | Variable | Description | Valeur par défaut |
 | :--- | :--- | :--- |
 | `NODE_ENV` | Environnement (`development`, `test`, `production`) | `development` |
-| `PORT` | Port d'écoute de l'API Express | `5000` |
-| `FRONTEND_URL` | Origine autorisée CORS | `http://localhost:4200` |
-| `MONGO_URI` | URI MongoDB (Docker : `mongodb://mongo:27017/meditrack`) | `mongodb://localhost:27017/meditrack` |
-| `JWT_SECRET` | Clé secrète de signature des tokens JWT (≥ 32 car.) | *(à définir)* |
-| `JWT_EXPIRES_IN` | Durée de validité du JWT | `1d` |
-| `TWO_FA_ISSUER` | Nom de l'émetteur TOTP (Google Authenticator) | `MediTrack-ENSAM` |
-| `ENCRYPTION_KEY` | Clé hexadécimale 64 car. (32 octets) pour AES-256-GCM | *(à définir)* |
-| `EMAIL_MODE` | Mode email (`test` = simulation console, `smtp` = réel) | `test` |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Configuration serveur SMTP (ex. Mailtrap) | `smtp.mailtrap.io:2525` |
-| `REMINDER_CRON_EXPRESSION` | Planification `node-cron` des rappels J-1 | `0 8 * * *` |
-| `SMS_MODE` | Mode SMS (`test` = mock, `twilio` = API Twilio) | `test` |
+| `PORT` | Port d'écoute Express | `5000` |
+| `FRONTEND_URL` | Origine autorisée par CORS | `http://localhost:4200` |
+| `MONGO_URI` | URI MongoDB (`mongodb://mongo:27017/meditrack` sous Docker) | `mongodb://localhost:27017/meditrack` |
+| `JWT_SECRET` | Clé de signature JWT (32+ caractères en production) | *(à définir)* |
+| `JWT_EXPIRES_IN` | Durée de validité du jeton JWT | `1d` |
+| `TWO_FA_ISSUER` | Nom affiché dans Google Authenticator | `MediTrack-ENSAM` |
+| `ENCRYPTION_KEY` | Clé hexadécimale 64 caractères (32 octets) AES-256-GCM | *(à définir)* |
+| `EMAIL_MODE` | `test` (simulation console) ou `smtp` (envoi réel) | `test` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Paramètres serveur SMTP | `smtp.mailtrap.io:2525` |
+| `REMINDER_CRON_EXPRESSION` | Expression `node-cron` des rappels J-1 | `0 8 * * *` |
+| `SMS_MODE` | `test` (simulation) ou `twilio` (API Twilio réelle) | `test` |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` | Identifiants Twilio | *(mode test)* |
 
 ---
 
-## 5. Comptes de Démonstration (`npm run seed`)
+## 5. Comptes de Démonstration
 
-Après avoir exécuté `npm run seed` dans `backend/`, les comptes suivants sont disponibles (**mot de passe commun : `MediTrack@2026`**) :
+Après exécution de `npm run seed`, les comptes suivants sont disponibles (**mot de passe commun : `MediTrack@2026`**) :
 
-| Rôle | Nom | Email | Mot de passe | Spécialité / Remarque |
-| :--- | :--- | :--- | :--- | :--- |
-| **Admin** | Admin MediTrack | `admin@meditrack.ma` | `MediTrack@2026` | Gestion utilisateurs, audit, stats |
-| **Médecin** | Dr. Karim Alami | `dr.alami@meditrack.ma` | `MediTrack@2026` | Cardiologie (disponibilités Lun–Ven) |
-| **Médecin** | Dr. Leila Mansouri | `dr.mansouri@meditrack.ma` | `MediTrack@2026` | Pédiatrie (disponibilités Lun–Ven) |
-| **Infirmier** | Omar Chakir | `inf.chakir@meditrack.ma` | `MediTrack@2026` | Suivi dossiers & consultations |
-| **Pharmacien** | Salma Bennani | `pharma.bennani@meditrack.ma` | `MediTrack@2026` | Validation ordonnances & gestion stock |
-| **Patient** | Youssef Tazi | `youssef.tazi@meditrack.ma` | `MediTrack@2026` | Dossier `CIN: AB123456` (`O+`) |
-| **Patient** | Nadia Idrissi | `nadia.idrissi@meditrack.ma` | `MediTrack@2026` | Dossier `CIN: CD789012` (`A+`) |
-
-Le seed crée également **2 dossiers patients**, **4 médicaments** (dont 2 sous le seuil d'alerte), **4 rendez-vous**, **2 consultations** et **2 ordonnances** (`émise` et `validée`).
+| Rôle | Nom | Email | Détails |
+| :--- | :--- | :--- | :--- |
+| `admin` | Admin MediTrack | `admin@meditrack.ma` | Gestion utilisateurs, audit RGPD, statistiques |
+| `medecin` | Dr. Karim Alami | `dr.alami@meditrack.ma` | Cardiologie (disponibilités Lun–Ven) |
+| `medecin` | Dr. Leila Mansouri | `dr.mansouri@meditrack.ma` | Pédiatrie (disponibilités Lun–Ven) |
+| `infirmier` | Omar Chakir | `inf.chakir@meditrack.ma` | Suivi dossiers & consultations |
+| `pharmacien` | Salma Bennani | `pharma.bennani@meditrack.ma` | Validation/délivrance ordonnances & stock |
+| `patient` | Youssef Tazi | `youssef.tazi@meditrack.ma` | Dossier `CIN: AB123456` (`O+`) |
+| `patient` | Nadia Idrissi | `nadia.idrissi@meditrack.ma` | Dossier `CIN: CD789012` (`A+`) |
 
 ---
 
-## 6. Tests Automatisés & Couverture
+## 6. Surface API REST
 
-### Backend (Jest + Supertest — Seuil ≥ 60 % imposé dans `backend/jest.config.js`)
+| Préfixe | Ressource |
+| :--- | :--- |
+| `/api/health` | État de santé API & MongoDB |
+| `/api/auth` | Inscription, connexion JWT, configuration & vérification 2FA TOTP |
+| `/api/users` | Gestion du personnel et activation/désactivation de comptes (`admin`) |
+| `/api/patients` | Dossiers patients, `/me`, recherche, archivage, historique consultations |
+| `/api/disponibilites` | Plages horaires hebdomadaires des médecins |
+| `/api/rendezvous` | Créneaux disponibles, réservation anti-conflit, transitions de statut, rappels |
+| `/api/consultations` | Comptes-rendus cliniques, diagnostics, constantes vitales |
+| `/api/ordonnances` | Prescriptions, export PDF (`/:id/pdf`), validation & délivrance pharmacie |
+| `/api/medicaments` | Stock pharmacie & alertes de seuil minimum |
+| `/api/stats` | Tableau de bord médecin (`/dashboard`) & agrégations par spécialité (`/specialites`) |
+| `/api/audit-logs` | Journal de traçabilité RGPD (`admin`) |
+
+---
+
+## 7. Tests Automatisés & Qualité
+
 ```bash
+# Backend : lint + Jest + couverture (seuil >= 60 % dans backend/jest.config.js)
 cd backend
 npm run lint
 npm test
-```
 
-### Frontend Angular (Jest + `jest-preset-angular`)
-```bash
-cd frontend
+# Frontend : tests unitaires Angular (jest-preset-angular) + build production
+cd ../frontend
 npm test
 npm run build
-```
 
-### Tests End-to-End (Cypress)
-```bash
-# 1. Préparer les données E2E (inclut un médecin avec 2FA activé)
-cd backend && npm run seed:e2e
-
-# 2. Lancer les tests Cypress headless (avec le frontend sur http://localhost:4200)
+# E2E Cypress (avec frontend actif sur http://localhost:4200)
+cd ../backend && npm run seed:e2e
 cd ../frontend && npm run e2e
 ```
 
 ---
 
-## 7. Organisation Agile SCRUM (5 Sprints · 7 Epics · 34 User Stories)
+## 8. Structure du Projet & Documentation
 
-| Sprint | Epics | Stories |
-| :--- | :---: | :--- |
-| **Sprint 1** | `E1` | `US-01` → `US-07` : MEAN Docker, CI GitHub Actions, Auth JWT + 2FA, Rôles, Comptes personnel |
-| **Sprint 2** | `E2` | `US-08` → `US-14` : CRUD Dossier Patient, recherche/pagination, archivage, UI rôle, RGPD AES-256-GCM + Audit |
-| **Sprint 3** | `E3` | `US-15` → `US-21` : Disponibilités, RDV, Statuts, FullCalendar, Nodemailer/cron, Twilio, Anti-conflit 409 |
-| **Sprint 4** | `E4`, `E5` | `US-22` → `US-28` : Consultations, Ordonnances PDF, Historique, Pharmacie & Stock + alerte seuil |
-| **Sprint 5** | `E6`, `E7` | `US-29` → `US-34` : Dashboard médecin, Chart.js par spécialité, Cypress E2E, Jest ≥ 60 %, Seed & Rapport 15–20p |
+```text
+meditrack/
+├── backend/                  # API REST Node.js / Express / Mongoose + tests Jest
+│   └── src/
+│       ├── config/           # Configuration env & connexion MongoDB
+│       ├── controllers/      # Contrôleurs HTTP
+│       ├── jobs/             # Tâches planifiées (rappels RDV J-1)
+│       ├── middlewares/      # Auth JWT, RBAC, AuditLog, gestion d'erreurs
+│       ├── models/           # Schémas Mongoose
+│       ├── routes/           # Définition des routes REST
+│       ├── seeds/            # Scripts de peuplement (demo & e2e)
+│       ├── services/         # Logique métier (RDV, stock atomique, PDFKit, crypto)
+│       └── utils/            # Utilitaires AES-256-GCM
+├── frontend/                 # Application Angular 17 Standalone + Cypress E2E
+│   └── src/app/
+│       ├── core/             # Guards, Interceptors, Services, Modèles, Layout
+│       └── features/         # Modules métiers en Lazy Loading
+├── docs/                     # Diagrammes UML/BPMN, Rapport final & Présentation PDF
+├── docker-compose.yml        # Orchestration MongoDB + Backend + Frontend Nginx
+└── .github/workflows/ci.yml  # Pipeline GitHub Actions
+```
 
-### Documentation & Plannings
-- **Backlog CSV officiel (144 lignes) :** [`docs/jira/meditrack_backlog_officiel.csv`](docs/jira/meditrack_backlog_officiel.csv)
-- **Calendrier global :** [`docs/planning/PLANNING_GLOBAL_21_JOURS.md`](docs/planning/PLANNING_GLOBAL_21_JOURS.md)
-- **Planning Lhassan Oubihi :** [`docs/planning/PLANNING_LHASSAN.md`](docs/planning/PLANNING_LHASSAN.md)
-- **Planning Rida Dandane :** [`docs/planning/PLANNING_RIDA.md`](docs/planning/PLANNING_RIDA.md)
-- **Guide SCRUM Jira :** [`docs/jira/GUIDE_SCRUM_JIRA.md`](docs/jira/GUIDE_SCRUM_JIRA.md)
-
-### Convention Git & Smart Commits Jira
-- `main` : Releases stables par sprint (`v0.1-sprint1` → `v1.0-final`)
-- `develop` : Intégration des Pull Requests
-- `feature/MED-<id>-us<num>-<description>` : Une branche par User Story Jira
-
----
-
-*Projet réalisé dans le cadre du module Génie Logiciel — ENSAM Meknès (ILSI-4A) — 2026/2027.*
+- **Conception UML :** [`docs/uml/DIAGRAMMES_UML_MEDITRACK.md`](docs/uml/DIAGRAMMES_UML_MEDITRACK.md)
+- **Processus BPMN :** [`docs/bpmn/PROCESSUS_BPMN_MEDITRACK.md`](docs/bpmn/PROCESSUS_BPMN_MEDITRACK.md)
+- **Rapport Final (PDF) :** [`docs/rapport/MediTrack_Rapport_Final.pdf`](docs/rapport/MediTrack_Rapport_Final.pdf)
+- **Présentation de Soutenance (PDF) :** [`docs/rapport/MediTrack_Presentation_Soutenance.pdf`](docs/rapport/MediTrack_Presentation_Soutenance.pdf)
