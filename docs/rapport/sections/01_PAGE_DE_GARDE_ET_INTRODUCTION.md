@@ -31,7 +31,7 @@
 
 ## Résumé
 
-**MediTrack** est une plateforme web full-stack (**MEAN Stack : MongoDB, Express.js, Angular 17, Node.js**) conçue pour digitaliser et sécuriser le cycle complet de gestion médicale d'un établissement de santé. Elle fédère cinq profils utilisateurs (**Administrateur, Médecin, Infirmier, Pharmacien et Patient**) autour d'une interface unique sécurisée par **JWT**, **2FA TOTP** et **chiffrement AES-256-GCM** conforme aux exigences RGPD. Le projet a été conduit sur **21 jours** selon la méthodologie **Agile SCRUM** sous **Jira Software** (5 Sprints, 7 Epics, 34 User Stories, 140 Story Points), avec intégration continue **GitHub Actions**, conteneurisation **Docker Compose** et couverture de tests automatisés **Jest (88,38 % lignes · 31 suites BE + 7 suites FE)** et **Cypress E2E**.
+**MediTrack** est une plateforme web full-stack (**MEAN Stack : MongoDB, Express.js, Angular 17, Node.js**) conçue pour digitaliser et sécuriser le cycle complet de gestion médicale d'un établissement de santé. Elle fédère cinq profils utilisateurs (**Administrateur, Médecin, Infirmier, Pharmacien et Patient**) autour d'une interface unique sécurisée par **JWT**, **2FA TOTP** et **chiffrement AES-256-GCM** conforme aux exigences RGPD. Le projet a été conduit selon la méthodologie **Agile SCRUM** sous **Jira Software** (5 Sprints, 7 Epics, 34 User Stories, 140 Story Points), avec intégration continue **GitHub Actions**, conteneurisation **Docker Compose** et couverture de tests automatisés **Jest (88,38 % lignes · 31 suites BE + 7 suites FE)** et **Cypress E2E**.
 
 ---
 
