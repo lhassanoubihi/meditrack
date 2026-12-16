@@ -6,7 +6,7 @@
 
 ## 6.1 Organisation de l'Équipe & Cadre Méthodologique
 
-Pour piloter le développement complet de MediTrack sur une durée contrainte de **21 jours calendaires** (du 22 novembre au 13 décembre 2026), l'équipe a adopté le cadre **SCRUM** outillé par **Jira Cloud** (projet `MED`, Board 68) et couplé au workflow collaboratif **GitFlow** sur GitHub.
+Pour piloter le développement complet de MediTrack, l'équipe a adopté le cadre **SCRUM** outillé par **Jira Cloud** (projet `MED`, Board 68) et couplé au workflow collaboratif **GitFlow** sur GitHub.
 
 | Rôle SCRUM | Membre | Périmètre & responsabilités principales |
 | :--- | :--- | :--- |
@@ -20,14 +20,14 @@ Pour piloter le développement complet de MediTrack sur une durée contrainte de
 
 Le Product Backlog a été intégralement modélisé dans Jira en **7 Epics (`MED-1` à `MED-7`)**, **34 User Stories (`US-01` à `US-34`)** estimées en suite de Fibonacci (**140 Story Points**) et **103 sous-tâches techniques** assignées.
 
-| Sprint | Période | Epics couverts | Périmètre fonctionnel livré | Pts engagés | Pts livrés | Vélocité | Release Git (`main`) | Statut |
-| :--- | :---: | :---: | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Sprint 1** | 22–25 nov. | `MED-1` (`E1`) | Docker, CI/CD, Auth JWT, 2FA TOTP, RBAC 5 rôles, gestion personnel | 30 | **30** | **30** | `v0.1-sprint1` | ✅ Clôturé (100 %) |
-| **Sprint 2** | 26–29 nov. | `MED-2` (`E2`) | Dossiers patients CRUD, recherche multi-critères, archivage, AES-256-GCM & AuditLog RGPD | 28 | **28** | **28** | `v0.2-sprint2` | ✅ Clôturé (100 %) |
-| **Sprint 3** | 30 nov.–03 déc. | `MED-3` (`E3`) | Disponibilités, réservation RDV, anti double-booking, FullCalendar, SMS Twilio, e-mails & `node-cron` J-1 | 25 | **25** | **25** | `v0.3-sprint3` | ✅ Clôturé (100 %) |
-| **Sprint 4** | 04–07 déc. | `MED-4`, `MED-5` | Consultations, historique chronologique, ordonnances `FormArray`, PDFKit, pharmacie & décrémentation stock | 29 | **29** | **29** | `v0.4-sprint4` | ✅ Clôturé (100 %) |
-| **Sprint 5** | 08–13 déc. | `MED-6`, `MED-7` | Dashboard KPI (`US-29`), stats Chart.js (`US-30`), Jest ≥ 60 % (`US-32`), Cypress E2E (`US-31`), README/Docker (`US-33`), Rapport (`US-34`) | 28 | **20** *(J19 · 8 pts doc/finalisation en cours)* | — | `v1.0-final` *(J21)* | 🔄 En cours (71 % S5 · 94,3 % total) |
-| **TOTAL** | **21 jours** | **7 Epics** | **34 User Stories · 103 Sous-tâches** | **140** | **132** *(à J19)* | **28,0 / sprint** *(S1–S4)* | **4 tags livrés** | **94,3 % livré** |
+| Sprint | Epics couverts | Périmètre fonctionnel livré | Pts engagés | Pts livrés | Vélocité | Release Git (`main`) | Statut |
+| :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: |
+| **Sprint 1** | `MED-1` (`E1`) | Docker, CI/CD, Auth JWT, 2FA TOTP, RBAC 5 rôles, gestion personnel | 30 | **30** | **30** | `v0.1-sprint1` | ✅ Clôturé (100 %) |
+| **Sprint 2** | `MED-2` (`E2`) | Dossiers patients CRUD, recherche multi-critères, archivage, AES-256-GCM & AuditLog RGPD | 28 | **28** | **28** | `v0.2-sprint2` | ✅ Clôturé (100 %) |
+| **Sprint 3** | `MED-3` (`E3`) | Disponibilités, réservation RDV, anti double-booking, FullCalendar, SMS Twilio, e-mails & `node-cron` J-1 | 25 | **25** | **25** | `v0.3-sprint3` | ✅ Clôturé (100 %) |
+| **Sprint 4** | `MED-4`, `MED-5` | Consultations, historique chronologique, ordonnances `FormArray`, PDFKit, pharmacie & décrémentation stock | 29 | **29** | **29** | `v0.4-sprint4` | ✅ Clôturé (100 %) |
+| **Sprint 5** | `MED-6`, `MED-7` | Dashboard KPI (`US-29`), stats Chart.js (`US-30`), Jest ≥ 60 % (`US-32`), Cypress E2E (`US-31`), README/Docker (`US-33`), Rapport (`US-34`) | 28 | **28** | **28** | `v1.0-final` | ✅ Clôturé (100 %) |
+| **TOTAL** | **7 Epics** | **34 User Stories · 103 Sous-tâches** | **140** | **140** | **28,0 / sprint** | **5 tags livrés** | **100 % livré** |
 
 **Analyse du Burndown & de la Vélocité :**
 - Sur les 4 premiers sprints clôturés (**112 / 112 Story Points**), l'écart final entre la courbe réelle et la courbe idéale est de **0 point** (`30/30`, `28/28`, `25/25`, `29/29`), avec une vélocité remarquablement stable autour de **28,0 pts/sprint** (± 10 %).

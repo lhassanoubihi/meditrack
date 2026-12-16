@@ -153,19 +153,19 @@ cd ../frontend && npm run e2e
 
 ---
 
-## 7. Organisation Agile SCRUM (5 Sprints · 22 nov. → 13 déc. 2026)
+## 7. Organisation Agile SCRUM (5 Sprints · 7 Epics · 34 User Stories)
 
-| Sprint | Période | Epics | Stories |
-| :--- | :---: | :---: | :--- |
-| **Sprint 1** | 22–25 nov. | `E1` | `US-01` → `US-07` : MEAN Docker, CI GitHub Actions, Auth JWT + 2FA, Rôles, Comptes personnel |
-| **Sprint 2** | 26–29 nov. | `E2` | `US-08` → `US-14` : CRUD Dossier Patient, recherche/pagination, archivage, UI rôle, RGPD AES-256-GCM + Audit |
-| **Sprint 3** | 30 nov.–03 déc. | `E3` | `US-15` → `US-21` : Disponibilités, RDV, Statuts, FullCalendar, Nodemailer/cron, Twilio, Anti-conflit 409 |
-| **Sprint 4** | 04–07 déc. | `E4`, `E5` | `US-22` → `US-28` : Consultations, Ordonnances PDF, Historique, Pharmacie & Stock + alerte seuil |
-| **Sprint 5** | 08–13 déc. | `E6`, `E7` | `US-29` → `US-34` : Dashboard médecin, Chart.js par spécialité, Cypress E2E, Jest ≥ 60 %, Seed & Rapport 15–20p |
+| Sprint | Epics | Stories |
+| :--- | :---: | :--- |
+| **Sprint 1** | `E1` | `US-01` → `US-07` : MEAN Docker, CI GitHub Actions, Auth JWT + 2FA, Rôles, Comptes personnel |
+| **Sprint 2** | `E2` | `US-08` → `US-14` : CRUD Dossier Patient, recherche/pagination, archivage, UI rôle, RGPD AES-256-GCM + Audit |
+| **Sprint 3** | `E3` | `US-15` → `US-21` : Disponibilités, RDV, Statuts, FullCalendar, Nodemailer/cron, Twilio, Anti-conflit 409 |
+| **Sprint 4** | `E4`, `E5` | `US-22` → `US-28` : Consultations, Ordonnances PDF, Historique, Pharmacie & Stock + alerte seuil |
+| **Sprint 5** | `E6`, `E7` | `US-29` → `US-34` : Dashboard médecin, Chart.js par spécialité, Cypress E2E, Jest ≥ 60 %, Seed & Rapport 15–20p |
 
 ### Documentation & Plannings
 - **Backlog CSV officiel (144 lignes) :** [`docs/jira/meditrack_backlog_officiel.csv`](docs/jira/meditrack_backlog_officiel.csv)
-- **Calendrier global (21 jours) :** [`docs/planning/PLANNING_GLOBAL_21_JOURS.md`](docs/planning/PLANNING_GLOBAL_21_JOURS.md)
+- **Calendrier global :** [`docs/planning/PLANNING_GLOBAL_21_JOURS.md`](docs/planning/PLANNING_GLOBAL_21_JOURS.md)
 - **Planning Lhassan Oubihi :** [`docs/planning/PLANNING_LHASSAN.md`](docs/planning/PLANNING_LHASSAN.md)
 - **Planning Rida Dandane :** [`docs/planning/PLANNING_RIDA.md`](docs/planning/PLANNING_RIDA.md)
 - **Guide SCRUM Jira :** [`docs/jira/GUIDE_SCRUM_JIRA.md`](docs/jira/GUIDE_SCRUM_JIRA.md)

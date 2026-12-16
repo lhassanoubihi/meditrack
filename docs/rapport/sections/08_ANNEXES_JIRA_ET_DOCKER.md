@@ -10,14 +10,14 @@
 
 ### A.1 Vélocité & Bilan des 5 Sprints
 
-| Sprint | Période | Epics | Stories livrées | Story Points | Tag Release |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Sprint 1** | 22–25 nov. 2026 | `MED-1` | `US-01` → `US-07` (7/7) | 30 / 30 pts | `v0.1-sprint1` |
-| **Sprint 2** | 26–29 nov. 2026 | `MED-2` | `US-08` → `US-14` (7/7) | 28 / 28 pts | `v0.2-sprint2` |
-| **Sprint 3** | 30 nov.–03 déc. 2026 | `MED-3` | `US-15` → `US-21` (7/7) | 25 / 25 pts | `v0.3-sprint3` |
-| **Sprint 4** | 04–07 déc. 2026 | `MED-4`, `MED-5` | `US-22` → `US-28` (7/7) | 29 / 29 pts | `v0.4-sprint4` |
-| **Sprint 5** | 08–13 déc. 2026 | `MED-6`, `MED-7` | `US-29` → `US-34` (6/6) | 28 / 28 pts | `v1.0-final` |
-| **Total** | **21 jours** | **7 Epics** | **34 / 34 Stories** | **140 / 140 pts (100 %)** | — |
+| Sprint | Epics | Stories livrées | Story Points | Tag Release |
+| :--- | :---: | :---: | :---: | :---: |
+| **Sprint 1** | `MED-1` | `US-01` → `US-07` (7/7) | 30 / 30 pts | `v0.1-sprint1` |
+| **Sprint 2** | `MED-2` | `US-08` → `US-14` (7/7) | 28 / 28 pts | `v0.2-sprint2` |
+| **Sprint 3** | `MED-3` | `US-15` → `US-21` (7/7) | 25 / 25 pts | `v0.3-sprint3` |
+| **Sprint 4** | `MED-4`, `MED-5` | `US-22` → `US-28` (7/7) | 29 / 29 pts | `v0.4-sprint4` |
+| **Sprint 5** | `MED-6`, `MED-7` | `US-29` → `US-34` (6/6) | 28 / 28 pts | `v1.0-final` |
+| **Total** | **7 Epics** | **34 / 34 Stories** | **140 / 140 pts (100 %)** | — |
 
 ### A.2 Rétrospectives Clés (Sprints 1 à 5)
 - **Ce qui a très bien fonctionné :** revues croisées systématiques par Pull Request (`develop` protégée, CI GitHub Actions verte à chaque merge), convention stricte des branches `feature/MED-xx-usyy-*`, automatisation des tests dès le Sprint 1.
