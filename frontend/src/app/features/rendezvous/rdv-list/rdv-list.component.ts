@@ -226,13 +226,15 @@ import { RendezVousService } from '../../../core/services/rendezvous.service';
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      white-space: nowrap;
     }
     .status-pill {
       padding: 3px 10px;
       border-radius: 999px;
       font-size: 0.8rem;
       font-weight: 600;
+      white-space: nowrap;
     }
     .past-pill {
       padding: 3px 9px;
@@ -242,6 +244,7 @@ import { RendezVousService } from '../../../core/services/rendezvous.service';
       background: #fef2f2;
       color: #b91c1c;
       border: 1px solid #fecaca;
+      white-space: nowrap;
     }
     .status-en_attente { background: #fff8e1; color: #f57f17; }
     .status-confirme { background: #e8f5e9; color: #2e7d32; }
@@ -251,7 +254,9 @@ import { RendezVousService } from '../../../core/services/rendezvous.service';
     .actions-cell {
       display: flex;
       gap: 0.4rem;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      align-items: center;
+      white-space: nowrap;
     }
   `]
 })
