@@ -117,57 +117,59 @@ import { RendezVousService } from '../../../core/services/rendezvous.service';
 
           <ng-container matColumnDef="actions">
             <th mat-header-cell *matHeaderCellDef>Actions</th>
-            <td mat-cell *matCellDef="let r" class="actions-cell">
-              <button
-                *ngIf="isMedicalStaff && r.status === 'en_attente' && !isPastRendezVous(r)"
-                mat-raised-button
-                color="primary"
-                type="button"
-                (click)="changeStatus(r, 'confirme')"
-              >
-                <mat-icon>check</mat-icon>
-                Confirmer
-              </button>
-              <button
-                *ngIf="isMedicalStaff && r.status === 'en_attente'"
-                mat-stroked-button
-                color="warn"
-                type="button"
-                (click)="changeStatus(r, 'refuse')"
-              >
-                <mat-icon>close</mat-icon>
-                Refuser
-              </button>
-              <button
-                *ngIf="isMedicalStaff && r.status === 'confirme'"
-                mat-stroked-button
-                color="primary"
-                type="button"
-                (click)="changeStatus(r, 'termine')"
-              >
-                <mat-icon>done_all</mat-icon>
-                Terminer
-              </button>
-              <a
-                *ngIf="canDocumentConsultation && (r.status === 'confirme' || r.status === 'termine')"
-                mat-raised-button
-                color="accent"
-                [routerLink]="['/consultations/new']"
-                [queryParams]="{ rendezVousId: r._id, patientId: getPatientId(r) }"
-              >
-                <mat-icon>medical_information</mat-icon>
-                Consulter
-              </a>
-              <button
-                *ngIf="r.status === 'en_attente' || r.status === 'confirme'"
-                mat-button
-                color="warn"
-                type="button"
-                (click)="changeStatus(r, 'annule')"
-              >
-                <mat-icon>cancel</mat-icon>
-                Annuler
-              </button>
+            <td mat-cell *matCellDef="let r">
+              <div class="actions-cell">
+                <button
+                  *ngIf="isMedicalStaff && r.status === 'en_attente' && !isPastRendezVous(r)"
+                  mat-raised-button
+                  color="primary"
+                  type="button"
+                  (click)="changeStatus(r, 'confirme')"
+                >
+                  <mat-icon>check</mat-icon>
+                  Confirmer
+                </button>
+                <button
+                  *ngIf="isMedicalStaff && r.status === 'en_attente'"
+                  mat-stroked-button
+                  color="warn"
+                  type="button"
+                  (click)="changeStatus(r, 'refuse')"
+                >
+                  <mat-icon>close</mat-icon>
+                  Refuser
+                </button>
+                <button
+                  *ngIf="isMedicalStaff && r.status === 'confirme'"
+                  mat-stroked-button
+                  color="primary"
+                  type="button"
+                  (click)="changeStatus(r, 'termine')"
+                >
+                  <mat-icon>done_all</mat-icon>
+                  Terminer
+                </button>
+                <a
+                  *ngIf="canDocumentConsultation && (r.status === 'confirme' || r.status === 'termine')"
+                  mat-raised-button
+                  color="accent"
+                  [routerLink]="['/consultations/new']"
+                  [queryParams]="{ rendezVousId: r._id, patientId: getPatientId(r) }"
+                >
+                  <mat-icon>medical_information</mat-icon>
+                  Consulter
+                </a>
+                <button
+                  *ngIf="r.status === 'en_attente' || r.status === 'confirme'"
+                  mat-button
+                  color="warn"
+                  type="button"
+                  (click)="changeStatus(r, 'annule')"
+                >
+                  <mat-icon>cancel</mat-icon>
+                  Annuler
+                </button>
+              </div>
             </td>
           </ng-container>
 
@@ -221,6 +223,11 @@ import { RendezVousService } from '../../../core/services/rendezvous.service';
     }
     .rdv-table {
       width: 100%;
+    }
+    .rdv-table th,
+    .rdv-table td {
+      vertical-align: middle;
+      padding: 10px 12px;
     }
     .status-cell {
       display: inline-flex;
