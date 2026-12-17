@@ -130,7 +130,7 @@ import { RendezVousService } from '../../../core/services/rendezvous.service';
                   Confirmer
                 </button>
                 <button
-                  *ngIf="isMedicalStaff && r.status === 'en_attente'"
+                  *ngIf="isMedicalStaff && r.status === 'en_attente' && !isPastRendezVous(r)"
                   mat-stroked-button
                   color="warn"
                   type="button"
@@ -160,7 +160,7 @@ import { RendezVousService } from '../../../core/services/rendezvous.service';
                   Consulter
                 </a>
                 <button
-                  *ngIf="r.status === 'en_attente' || r.status === 'confirme'"
+                  *ngIf="(r.status === 'en_attente' || r.status === 'confirme') && !isPastRendezVous(r)"
                   mat-button
                   color="warn"
                   type="button"
