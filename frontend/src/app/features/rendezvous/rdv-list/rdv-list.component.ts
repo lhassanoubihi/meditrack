@@ -104,9 +104,14 @@ import { RendezVousService } from '../../../core/services/rendezvous.service';
           <ng-container matColumnDef="status">
             <th mat-header-cell *matHeaderCellDef>Statut</th>
             <td mat-cell *matCellDef="let r">
-              <span class="status-pill" [ngClass]="'status-' + r.status">
-                {{ getStatusLabel(r.status) }}
-              </span>
+              <div class="status-cell">
+                <span class="status-pill" [ngClass]="'status-' + r.status">
+                  {{ getStatusLabel(r.status) }}
+                </span>
+                <span *ngIf="isPastRendezVous(r)" class="past-pill">
+                  Déjà passé
+                </span>
+              </div>
             </td>
           </ng-container>
 
@@ -114,7 +119,7 @@ import { RendezVousService } from '../../../core/services/rendezvous.service';
             <th mat-header-cell *matHeaderCellDef>Actions</th>
             <td mat-cell *matCellDef="let r" class="actions-cell">
               <button
-                *ngIf="isMedicalStaff && r.status === 'en_attente'"
+                *ngIf="isMedicalStaff && r.status === 'en_attente' && !isPastRendezVous(r)"
                 mat-raised-button
                 color="primary"
                 type="button"
@@ -217,11 +222,26 @@ import { RendezVousService } from '../../../core/services/rendezvous.service';
     .rdv-table {
       width: 100%;
     }
+    .status-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
     .status-pill {
       padding: 3px 10px;
       border-radius: 999px;
       font-size: 0.8rem;
       font-weight: 600;
+    }
+    .past-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
     }
     .status-en_attente { background: #fff8e1; color: #f57f17; }
     .status-confirme { background: #e8f5e9; color: #2e7d32; }
@@ -330,6 +350,27 @@ export class RdvListComponent implements OnInit {
       return `${rdv.patient.firstName} ${rdv.patient.lastName}`;
     }
     return 'Patient';
+  }
+
+  isPastRendezVous(rdv: RendezVous): boolean {
+    if (!rdv || !rdv.date) {
+      return false;
+    }
+    const now = new Date();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
+      now.getDate()
+    ).padStart(2, '0')}`;
+    const rdvDate = String(rdv.date).trim();
+    if (rdvDate < todayStr) {
+      return true;
+    }
+    if (rdvDate === todayStr && rdv.startTime) {
+      const [h, m] = String(rdv.startTime).split(':').map(Number);
+      if (Number.isFinite(h) && Number.isFinite(m)) {
+        return h * 60 + m <= now.getHours() * 60 + now.getMinutes();
+      }
+    }
+    return false;
   }
 
   getStatusLabel(status: RdvStatus): string {

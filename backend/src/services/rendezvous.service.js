@@ -133,6 +133,21 @@ function getCurrentTimeMinutes() {
   return now.getHours() * 60 + now.getMinutes();
 }
 
+function isPastRendezVous(rdv) {
+  if (!rdv || !rdv.date) {
+    return false;
+  }
+  const todayStr = getTodayDateString();
+  const rdvDate = String(rdv.date).trim();
+  if (rdvDate < todayStr) {
+    return true;
+  }
+  if (rdvDate === todayStr && TIME_REGEX.test(String(rdv.startTime || ''))) {
+    return timeToMinutes(rdv.startTime) <= getCurrentTimeMinutes();
+  }
+  return false;
+}
+
 function normalizeDayOfWeek(rawDay) {
   if (typeof rawDay === 'number' && Number.isInteger(rawDay) && rawDay >= 0 && rawDay <= 6) {
     return rawDay;
@@ -644,6 +659,10 @@ async function updateRendezVousStatus(id, { status, note = '' } = {}, actor) {
       `Transition de statut impossible de '${rdv.status}' vers '${nextStatus}'`,
       409
     );
+  }
+
+  if (nextStatus === 'confirme' && isPastRendezVous(rdv)) {
+    throw new AppError('Impossible de confirmer un rendez-vous déjà passé', 400);
   }
 
   const cleanNote = typeof note === 'string' ? note.trim().slice(0, 300) : '';
