@@ -14,12 +14,19 @@ const RDV_ID = '507f1f77bcf86cd799439044';
 const signToken = (role = 'medecin', sub = DOCTOR_ID, email = `${role}@meditrack.ma`) =>
   jwt.sign({ sub, email, role }, env.jwtSecret, { expiresIn: '1h' });
 
-const buildRdv = (status = 'en_attente') => {
+const getFutureDate = (daysAhead = 7) => {
+  const dt = new Date(Date.now() + daysAhead * 86400000);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(
+    dt.getDate()
+  ).padStart(2, '0')}`;
+};
+
+const buildRdv = (status = 'en_attente', date = getFutureDate(7)) => {
   const rdv = new RendezVous({
     _id: RDV_ID,
     patientId: PATIENT_DOC_ID,
     doctorId: DOCTOR_ID,
-    date: '2026-12-10',
+    date,
     startTime: '10:00',
     endTime: '10:30',
     durationMinutes: 30,
@@ -78,6 +85,23 @@ describe('US-17 — Gestion du statut des RDV (PATCH /api/rendezvous/:id/statut)
     expect(cancelRes.statusCode).toBe(200);
     expect(cancelRes.body.data.rendezVous.status).toBe('annule');
     expect(rdv.statusHistory).toHaveLength(3);
+  });
+
+  it('rejects confirming a past appointment for doctor and admin (400)', async () => {
+    const pastRdv = buildRdv('en_attente', '2026-12-10');
+    jest.spyOn(RendezVous, 'findById').mockResolvedValue(pastRdv);
+
+    const docRes = await request(app)
+      .patch(`/api/rendezvous/${RDV_ID}/statut`)
+      .set('Authorization', `Bearer ${signToken('medecin', DOCTOR_ID)}`)
+      .send({ status: 'confirme' });
+    expect(docRes.statusCode).toBe(400);
+
+    const adminRes = await request(app)
+      .patch(`/api/rendezvous/${RDV_ID}/statut`)
+      .set('Authorization', `Bearer ${signToken('admin', PATIENT_USER_ID)}`)
+      .send({ status: 'confirme' });
+    expect(adminRes.statusCode).toBe(400);
   });
 
   it('rejects invalid transitions (409) and blocks another doctor (403)', async () => {
