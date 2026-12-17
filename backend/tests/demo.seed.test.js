@@ -37,7 +37,7 @@ describe('US-33-T2 — Script de seed complet (démo)', () => {
     expect(res.users).toHaveLength(7);
     expect(res.patients).toHaveLength(2);
     expect(res.medicaments).toHaveLength(4);
-    expect(res.rendezVous).toHaveLength(4);
+    expect(res.rendezVous).toHaveLength(7);
     expect(res.consultations).toHaveLength(2);
     expect(res.ordonnances).toHaveLength(2);
     expect(res.password).toBe(DEMO_PASSWORD);

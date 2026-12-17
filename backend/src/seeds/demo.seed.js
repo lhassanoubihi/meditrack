@@ -10,6 +10,13 @@ const { Medicament } = require('../models/Medicament.model');
 
 const DEMO_PASSWORD = process.env.DEMO_PASSWORD || 'MediTrack@2026';
 
+function getFutureDateString(daysAhead) {
+  const dt = new Date(Date.now() + daysAhead * 86400000);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(
+    dt.getDate()
+  ).padStart(2, '0')}`;
+}
+
 async function upsertUser(spec) {
   let user = await User.findOne({ email: spec.email.toLowerCase() });
   if (!user) {
@@ -235,6 +242,36 @@ async function seedDemoData() {
       startTime: '09:30',
       endTime: '10:00',
       reason: 'Bilan respiratoire annuel',
+      status: 'en_attente',
+      createdBy: patientUser2._id
+    },
+    {
+      patientId: patient1._id,
+      doctorId: doctorCardio._id,
+      date: '2026-12-14',
+      startTime: '09:00',
+      endTime: '09:30',
+      reason: 'RDV passé non honoré (test badge Déjà passé)',
+      status: 'en_attente',
+      createdBy: patientUser1._id
+    },
+    {
+      patientId: patient1._id,
+      doctorId: doctorCardio._id,
+      date: getFutureDateString(3),
+      startTime: '10:30',
+      endTime: '11:00',
+      reason: 'Suivi cardiologique à venir (à confirmer)',
+      status: 'en_attente',
+      createdBy: patientUser1._id
+    },
+    {
+      patientId: patient2._id,
+      doctorId: doctorPedia._id,
+      date: getFutureDateString(4),
+      startTime: '15:00',
+      endTime: '15:30',
+      reason: 'Contrôle pédiatrique à venir (à confirmer)',
       status: 'en_attente',
       createdBy: patientUser2._id
     }
